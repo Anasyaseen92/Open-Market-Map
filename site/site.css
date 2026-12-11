@@ -172,7 +172,7 @@ img { max-width: 100%; height: auto; display: block; }
 /* Footer */
 .foot { padding: 34px 0 44px; border-top: 1px solid var(--border); }
 .foot-in { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
-.foot-in p { flex: 1; font-size: 14px; color: var(--text-2); }
+.foot-in .pill { margin-left: auto; }
 
 /* Responsive */
 @media (max-width: 980px) {
