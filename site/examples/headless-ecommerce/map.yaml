@@ -1,0 +1,1160 @@
+# Open Market Map — edit freely, then run: open-market-map render <this file>
+# Move a company by cutting its block into another category; rename categories in place.
+title: Headless ecommerce market map
+query: Headless ecommerce
+generated_at: 2026-12-11T15:09:51.548Z
+theme: light
+categories:
+  - name: Open-Source Commerce Engines
+    description: Self-hostable or open-source commerce backends that merchants or developers run and extend directly.
+    companies:
+      - name: Medusa
+        domain: medusajs.com
+        url: https://medusajs.com
+        description: Open-source agentic commerce platform with modules, admin, framework, and managed cloud hosting.
+        product_type: open-source commerce platform
+        pricing: freemium
+        audience: Developers and merchants
+        open_source: yes
+        confidence: 0.95
+        sources:
+          description: https://medusajs.com
+          product_type: https://medusajs.com
+          pricing: https://medusajs.com
+          audience: https://medusajs.com
+          open_source: https://medusajs.com
+        pages:
+          - https://medusajs.com
+          - https://medusajs.com/pricing
+      - name: Spree Commerce
+        domain: spreecommerce.org
+        url: https://spreecommerce.org
+        description: Open source headless ecommerce platform for B2B, marketplace and multi-store commerce, self-hosted or private cloud.
+        product_type: open source commerce platform
+        pricing: open-source
+        audience: B2B and marketplace brands
+        open_source: yes
+        confidence: 0.95
+        sources:
+          description: https://spreecommerce.org
+          product_type: https://spreecommerce.org
+          pricing: https://spreecommerce.org
+          audience: https://spreecommerce.org
+          open_source: https://spreecommerce.org
+        pages:
+          - https://spreecommerce.org
+          - https://spreecommerce.org/docs/user/pricing/price-lists
+      - name: Sylius
+        domain: sylius.com
+        url: https://sylius.com
+        description: Open-source headless eCommerce platform offering community edition plus preconfigured B2B, marketplace, and B2C distributions.
+        product_type: headless commerce platform
+        pricing: open-source
+        audience: B2B and B2C merchants
+        open_source: partial
+        confidence: 0.95
+        sources:
+          description: https://sylius.com
+          product_type: https://sylius.com
+          pricing: https://sylius.com
+          audience: https://sylius.com
+          open_source: https://sylius.com
+        pages:
+          - https://sylius.com
+          - https://sylius.com/about/
+      - name: The Merchant Engine
+        domain: themerchantengine.com
+        url: https://themerchantengine.com
+        description: Open-source, self-hosted ecommerce engine with API, admin, storefront, and installer in one MIT repository.
+        product_type: self-hosted ecommerce engine
+        pricing: open-source
+        audience: self-hosting merchants
+        open_source: yes
+        confidence: 0.95
+        sources:
+          description: https://themerchantengine.com
+          product_type: https://themerchantengine.com
+          pricing: https://themerchantengine.com
+          audience: https://themerchantengine.com
+          open_source: https://themerchantengine.com
+        pages:
+          - https://themerchantengine.com
+      - name: Vendure
+        domain: vendure.io
+        url: https://vendure.io
+        description: Open source ecommerce framework for complex B2B and B2C commerce, with APIs for ERP integration.
+        product_type: open-source commerce framework
+        pricing: unknown
+        audience: B2B and B2C merchants
+        open_source: partial
+        confidence: 0.95
+        sources:
+          description: https://vendure.io
+          product_type: https://vendure.io
+          pricing: https://vendure.io
+          audience: https://vendure.io
+          open_source: https://vendure.io
+        pages:
+          - https://vendure.io
+          - https://vendure.io/pricing
+      - name: Aimeos
+        domain: aimeos.org
+        url: https://aimeos.org
+        description: Open-source, API-first PHP eCommerce framework that supports headless setups with JSON:API and GraphQL endpoints.
+        product_type: PHP eCommerce framework
+        pricing: open-source
+        audience: retail and B2B merchants
+        open_source: yes
+        confidence: 0.9
+        sources:
+          description: https://aimeos.org
+          product_type: https://aimeos.org
+          pricing: https://aimeos.org
+          audience: https://aimeos.org
+          open_source: https://aimeos.org
+        pages:
+          - https://aimeos.org
+      - name: Bagisto
+        domain: bagisto.com
+        url: https://bagisto.com
+        description: Open-source Laravel platform for building B2B, B2C, multi-vendor marketplace and headless eCommerce stores.
+        product_type: open-source ecommerce platform
+        pricing: open-source
+        audience: B2B and marketplace merchants
+        open_source: yes
+        confidence: 0.9
+        sources:
+          description: https://bagisto.com
+          product_type: https://bagisto.com
+          pricing: https://bagisto.com
+          audience: https://bagisto.com
+          open_source: https://bagisto.com
+        pages:
+          - https://bagisto.com
+      - name: Litekart
+        domain: litekart.in
+        url: https://litekart.in
+        description: Open-source self-hosted ecommerce platform with SvelteKit storefront and Go API engine.
+        product_type: self-hosted ecommerce platform
+        pricing: open-source
+        audience: teams with developers
+        open_source: yes
+        confidence: 0.9
+        sources:
+          description: https://litekart.in
+          product_type: https://litekart.in
+          pricing: https://litekart.in/pricing
+          audience: https://litekart.in/pricing
+          open_source: https://litekart.in/pricing
+        pages:
+          - https://litekart.in
+          - https://litekart.in/pricing
+      - name: Saleor
+        domain: saleor.io
+        url: https://saleor.io
+        description: Composable, open source headless ecommerce platform offered with managed cloud hosting and support.
+        product_type: headless commerce platform
+        pricing: freemium
+        audience: growing high-volume merchants
+        open_source: yes
+        confidence: 0.9
+        sources:
+          description: https://saleor.io
+          product_type: https://saleor.io
+          pricing: https://saleor.io/pricing?cta=Learn+more&cta_page=%2F
+          audience: https://saleor.io
+          open_source: https://saleor.io
+        pages:
+          - https://saleor.io
+          - https://saleor.io/pricing?cta=Learn+more&cta_page=%2F
+      - name: ShopNex
+        domain: shopnex.ai
+        url: https://shopnex.ai
+        description: Self-hosted open-source online store with built-in checkout, orders, and customers, and no platform fees.
+        product_type: self-hosted commerce platform
+        pricing: open-source
+        audience: store owners
+        open_source: yes
+        confidence: 0.9
+        sources:
+          description: https://shopnex.ai
+          product_type: https://shopnex.ai
+          pricing: https://shopnex.ai
+          audience: https://shopnex.ai
+          open_source: https://shopnex.ai
+        pages:
+          - https://shopnex.ai
+      - name: Unchained Commerce
+        domain: unchained.shop
+        url: https://unchained.shop
+        description: Open-source headless commerce engine with admin UI, storefront template, and AI copilot for building stores.
+        product_type: open-source commerce engine
+        pricing: open-source
+        audience: businesses and developers
+        open_source: yes
+        confidence: 0.9
+        sources:
+          description: https://unchained.shop
+          product_type: https://unchained.shop
+          pricing: https://unchained.shop
+          audience: https://unchained.shop
+          open_source: https://unchained.shop
+        pages:
+          - https://unchained.shop
+      - name: Mercur
+        domain: mercurjs.com
+        url: https://mercurjs.com
+        description: Open-source marketplace platform with storefront, vendor panel and admin console.
+        product_type: marketplace platform
+        pricing: open-source
+        audience: marketplace operators
+        open_source: yes
+        confidence: 0.85
+        sources:
+          description: https://mercurjs.com
+          product_type: https://mercurjs.com
+          pricing: https://mercurjs.com
+          audience: https://mercurjs.com
+          open_source: https://mercurjs.com
+        pages:
+          - https://mercurjs.com
+          - https://mercurjs.com/about
+      - name: Shopware
+        domain: shopware.com
+        url: https://shopware.com
+        description: Open-source ecommerce platform with B2B features, modular flexibility, and integrated CMS and analytics.
+        product_type: ecommerce platform
+        pricing: unknown
+        audience: B2B and B2C brands
+        open_source: yes
+        confidence: 0.85
+        sources:
+          description: https://shopware.com
+          product_type: https://shopware.com
+          pricing: https://shopware.com
+          audience: https://shopware.com/en/pricing/
+          open_source: https://shopware.com/en/pricing/
+        pages:
+          - https://shopware.com
+          - https://shopware.com/en/pricing/
+      - name: Shopper
+        domain: laravelshopper.dev
+        url: https://laravelshopper.dev
+        description: Open-source headless e-commerce building blocks and admin panel for Laravel applications.
+        product_type: commerce framework
+        pricing: open-source
+        audience: Laravel developers
+        open_source: yes
+        confidence: 0.8
+        sources:
+          description: https://laravelshopper.dev
+          product_type: https://laravelshopper.dev
+          pricing: https://laravelshopper.dev
+          audience: https://laravelshopper.dev
+          open_source: https://laravelshopper.dev
+        pages:
+          - https://laravelshopper.dev
+      - name: Virto Commerce
+        domain: virtocommerce.com
+        url: https://virtocommerce.com
+        description: B2B and marketplace eCommerce platform with a core commerce engine and self-service portals.
+        product_type: commerce platform
+        pricing: unknown
+        audience: manufacturers and distributors
+        open_source: unknown
+        confidence: 0.7
+        sources:
+          description: https://virtocommerce.com
+          product_type: https://virtocommerce.com
+          pricing: https://virtocommerce.com
+          audience: https://virtocommerce.com
+          open_source: https://virtocommerce.com
+        pages:
+          - https://virtocommerce.com
+          - https://virtocommerce.com/about-us
+      - name: Slatwallcommerce
+        domain: slatwallcommerce.com
+        url: https://slatwallcommerce.com
+        description: Site could not be read (blocked or JavaScript-only).
+        product_type: ""
+        pricing: unknown
+        audience: ""
+        open_source: unknown
+        confidence: 0.4
+        sources:
+          description: https://slatwallcommerce.com
+          product_type: https://slatwallcommerce.com
+          pricing: https://slatwallcommerce.com
+          audience: https://slatwallcommerce.com
+          open_source: https://slatwallcommerce.com
+        pages:
+          - https://slatwallcommerce.com
+        unreadable: true
+  - name: Enterprise Headless Platforms
+    description: Commercial, API-first commerce platforms built for large B2B and B2C enterprises that need composable architecture.
+    companies:
+      - name: commercetools
+        domain: commercetools.com
+        url: https://commercetools.com
+        description: Enterprise AI commerce platform offering composable product, cart, pricing and inventory capabilities.
+        product_type: headless commerce platform
+        pricing: unknown
+        audience: enterprise retail and manufacturing
+        open_source: unknown
+        confidence: 0.95
+        sources:
+          description: https://commercetools.com
+          product_type: https://commercetools.com
+          pricing: https://commercetools.com
+          audience: https://commercetools.com
+          open_source: https://commercetools.com
+        pages:
+          - https://commercetools.com
+          - https://commercetools.com/company/about
+      - name: Elastic Path
+        domain: elasticpath.com
+        url: https://elasticpath.com
+        description: API-first commerce platform for B2B and D2C brands, with custom pricing based on GMV or orders.
+        product_type: API-first commerce platform
+        pricing: contact-sales
+        audience: B2B and D2C brands
+        open_source: unknown
+        confidence: 0.95
+        sources:
+          description: https://www.elasticpath.com/pricing
+          product_type: https://elasticpath.com
+          pricing: https://www.elasticpath.com/pricing
+          audience: https://www.elasticpath.com/pricing
+          open_source: https://elasticpath.com
+        pages:
+          - https://elasticpath.com
+          - https://www.elasticpath.com/pricing
+          - https://www.elasticpath.com/company/about-us
+      - name: Spryker
+        domain: spryker.com
+        url: https://spryker.com
+        description: Composable B2B commerce platform for enterprises, with headless commerce and marketplace capabilities.
+        product_type: composable commerce platform
+        pricing: unknown
+        audience: B2B enterprises
+        open_source: unknown
+        confidence: 0.95
+        sources:
+          description: https://spryker.com
+          product_type: https://spryker.com
+          pricing: https://spryker.com
+          audience: https://spryker.com
+          open_source: https://spryker.com
+        pages:
+          - https://spryker.com
+          - https://spryker.com/about-us/support
+      - name: commercetools
+        domain: frontastic.cloud
+        url: https://frontastic.cloud
+        description: Enterprise commerce platform offering product catalog, search, cart, order and AI commerce capabilities.
+        product_type: commerce platform
+        pricing: unknown
+        audience: enterprise brands
+        open_source: unknown
+        confidence: 0.9
+        sources:
+          description: https://frontastic.cloud
+          product_type: https://frontastic.cloud
+          pricing: https://frontastic.cloud
+          audience: https://frontastic.cloud
+          open_source: https://frontastic.cloud
+        pages:
+          - https://frontastic.cloud
+          - https://frontastic.cloud/company/about
+      - name: Norce
+        domain: norce.io
+        url: https://norce.io
+        description: SaaS commerce platform for B2B and B2C digital commerce, with API-first, headless and composable architecture.
+        product_type: SaaS commerce platform
+        pricing: contact-sales
+        audience: B2B and B2C retailers
+        open_source: unknown
+        confidence: 0.9
+        sources:
+          description: https://norce.io
+          product_type: https://norce.io
+          pricing: https://norce.io
+          audience: https://norce.io
+          open_source: https://norce.io
+        pages:
+          - https://norce.io
+          - https://www.norce.io/products/pricing
+          - https://www.norce.io/about-us
+      - name: Senteca
+        domain: senteca.com
+        url: https://senteca.com
+        description: Single headless commerce platform unifying B2B, B2C, C2C and marketplace commerce through an API-first core.
+        product_type: headless commerce platform
+        pricing: unknown
+        audience: brands and retailers
+        open_source: unknown
+        confidence: 0.9
+        sources:
+          description: https://senteca.com
+          product_type: https://senteca.com
+          pricing: https://senteca.com
+          audience: https://senteca.com
+          open_source: https://senteca.com
+        pages:
+          - https://senteca.com
+      - name: Vectis Commerce
+        domain: vectiscommerce.com
+        url: https://vectiscommerce.com
+        description: Commercial headless commerce platform serving both B2B and B2C with promotions and shipping.
+        product_type: headless commerce platform
+        pricing: unknown
+        audience: B2B and B2C merchants
+        open_source: unknown
+        confidence: 0.9
+        sources:
+          description: https://vectiscommerce.com
+          product_type: https://vectiscommerce.com
+          pricing: https://vectiscommerce.com
+          audience: https://vectiscommerce.com
+          open_source: https://vectiscommerce.com
+        pages:
+          - https://vectiscommerce.com
+      - name: Commerce Layer
+        domain: commercelayer.io
+        url: https://commercelayer.io
+        description: API infrastructure for checkout, order management, promotions, and POS to sell across channels.
+        product_type: commerce API
+        pricing: unknown
+        audience: enterprise brands
+        open_source: unknown
+        confidence: 0.85
+        sources:
+          description: https://commercelayer.io
+          product_type: https://commercelayer.io
+          pricing: https://commercelayer.io
+          audience: https://commercelayer.io
+          open_source: https://commercelayer.io
+        pages:
+          - https://commercelayer.io
+      - name: HeadKit
+        domain: headkit.io
+        url: https://headkit.io
+        description: Cloud platform for building and shipping headless commerce storefronts with a single API.
+        product_type: headless commerce platform
+        pricing: freemium
+        audience: developers and agencies
+        open_source: unknown
+        confidence: 0.85
+        sources:
+          description: https://headkit.io
+          product_type: https://headkit.io
+          pricing: https://headkit.io/pricing
+          audience: https://headkit.io
+          open_source: https://headkit.io
+        pages:
+          - https://headkit.io
+          - https://headkit.io/pricing
+          - https://headkit.io/about
+      - name: Crystallize
+        domain: crystallize.com
+        url: https://crystallize.com
+        description: Headless commerce, subscription commerce, and PIM platform powered by GraphQL, with a free signup.
+        product_type: headless commerce platform
+        pricing: freemium
+        audience: developers and teams
+        open_source: unknown
+        confidence: 0.8
+        sources:
+          description: https://crystallize.com
+          product_type: https://crystallize.com
+          pricing: https://crystallize.com
+          audience: https://crystallize.com
+          open_source: https://crystallize.com
+        pages:
+          - https://crystallize.com
+      - name: StoreHippo
+        domain: storehippo.com
+        url: https://storehippo.com
+        description: AI-powered enterprise ecommerce platform with composable architecture, unified backend, and APIs.
+        product_type: ecommerce platform
+        pricing: unknown
+        audience: enterprise merchants
+        open_source: unknown
+        confidence: 0.75
+        sources:
+          description: https://storehippo.com
+          product_type: https://storehippo.com
+          pricing: https://storehippo.com
+          audience: https://storehippo.com
+          open_source: https://storehippo.com
+        pages:
+          - https://storehippo.com
+          - https://storehippo.com/pricing
+          - https://storehippo.com/page/about
+      - name: Swell
+        domain: swell.is
+        url: https://swell.is
+        description: Ecommerce platform with subscriptions and B2B pricing, runnable as a Swell theme or headless via APIs.
+        product_type: headless commerce platform
+        pricing: paid
+        audience: DTC and B2B merchants
+        open_source: unknown
+        confidence: 0.6
+        sources:
+          description: https://swell.is/about
+          product_type: https://swell.is/about
+          pricing: https://swell.is/pricing
+          audience: https://swell.is
+          open_source: https://swell.is
+        pages:
+          - https://swell.is
+          - https://swell.is/pricing
+          - https://swell.is/about
+      - name: Boundless-commerce
+        domain: boundless-commerce.com
+        url: https://boundless-commerce.com
+        description: Site could not be read (blocked or JavaScript-only).
+        product_type: ""
+        pricing: unknown
+        audience: ""
+        open_source: unknown
+        confidence: 0.3
+        sources:
+          description: https://boundless-commerce.com
+          product_type: https://boundless-commerce.com
+          pricing: https://boundless-commerce.com
+          audience: https://boundless-commerce.com
+          open_source: https://boundless-commerce.com
+        pages:
+          - https://boundless-commerce.com
+        unreadable: true
+  - name: All-in-One SaaS Suites
+    description: Hosted, full-stack commerce suites that bundle storefronts, checkout, payments and apps, with headless as one option.
+    companies:
+      - name: Shopify
+        domain: shopify.com
+        url: https://shopify.com
+        description: Complete commerce platform for selling online and in person, with themes, checkout, payments and apps.
+        product_type: commerce platform
+        pricing: paid
+        audience: Merchants of all sizes
+        open_source: unknown
+        confidence: 0.95
+        sources:
+          description: https://www.shopify.com/in/about
+          product_type: https://www.shopify.com/in/about
+          pricing: https://www.shopify.com/in/about
+          audience: https://shopify.com
+          open_source: https://shopify.com
+        pages:
+          - https://shopify.com
+          - https://www.shopify.com/in/international/pricing
+          - https://www.shopify.com/in/about
+      - name: BigCommerce
+        domain: bigcommerce.com
+        url: https://bigcommerce.com
+        description: SaaS ecommerce platform for building, running and selling online stores, with headless commerce options.
+        product_type: SaaS commerce platform
+        pricing: unknown
+        audience: unknown
+        open_source: unknown
+        confidence: 0.9
+        sources:
+          description: https://bigcommerce.com
+          product_type: https://bigcommerce.com
+          pricing: https://bigcommerce.com
+          audience: https://bigcommerce.com
+          open_source: https://bigcommerce.com
+        pages:
+          - https://bigcommerce.com
+      - name: Commerce
+        domain: commerce.com
+        url: https://commerce.com
+        description: Commerce offers the BigCommerce platform, Feedonomics product data tools, and Makeswift visual storefront editor for businesses.
+        product_type: commerce platform suite
+        pricing: unknown
+        audience: ecommerce businesses
+        open_source: unknown
+        confidence: 0.9
+        sources:
+          description: https://commerce.com
+          product_type: https://commerce.com
+          pricing: https://commerce.com
+          audience: https://commerce.com/about/
+          open_source: https://commerce.com
+        pages:
+          - https://commerce.com
+          - https://commerce.com/about/
+      - name: VTEX
+        domain: vtex.com
+        url: https://vtex.com
+        description: Unified commerce platform for D2C, B2C, B2B and marketplace operations, plus CX and retail media products.
+        product_type: commerce platform
+        pricing: unknown
+        audience: D2C and B2B brands
+        open_source: unknown
+        confidence: 0.9
+        sources:
+          description: https://vtex.com/en-us/about-us
+          product_type: https://vtex.com/en-us/about-us
+          pricing: https://vtex.com
+          audience: https://vtex.com/en-us/about-us
+          open_source: https://vtex.com
+        pages:
+          - https://vtex.com
+          - https://vtex.com/en-us/about-us
+      - name: Adobe Commerce
+        domain: magento.com
+        url: https://magento.com
+        description: AI-powered commerce platform with storefronts, composable architecture and agentic commerce support.
+        product_type: composable commerce platform
+        pricing: contact-sales
+        audience: brands
+        open_source: unknown
+        confidence: 0.8
+        sources:
+          description: https://magento.com
+          product_type: https://magento.com
+          pricing: https://magento.com
+          audience: https://magento.com
+          open_source: https://magento.com
+        pages:
+          - https://magento.com
+      - name: Salesforce
+        domain: salesforce.com
+        url: https://salesforce.com
+        description: CRM company whose Commerce offering provides storefronts, alongside sales, service, marketing and AI agent products.
+        product_type: CRM and commerce suite
+        pricing: usage-based
+        audience: Enterprise businesses
+        open_source: unknown
+        confidence: 0.7
+        sources:
+          description: https://salesforce.com
+          product_type: https://salesforce.com
+          pricing: https://www.salesforce.com/agentforce/pricing/
+          audience: https://salesforce.com
+          open_source: https://salesforce.com
+        pages:
+          - https://salesforce.com
+          - https://www.salesforce.com/agentforce/pricing/
+          - https://www.salesforce.com/company/legal/terms-and-conditions-for-slackforce-promo-offer-in-fy26q4/
+      - name: SPXCommerce
+        domain: spxcommerce.com
+        url: https://spxcommerce.com
+        description: AI-powered e-commerce and marketplace platform that offers a headless eCommerce API-first architecture option.
+        product_type: marketplace platform
+        pricing: unknown
+        audience: marketplace operators
+        open_source: unknown
+        confidence: 0.6
+        sources:
+          description: https://spxcommerce.com
+          product_type: https://spxcommerce.com
+          pricing: https://spxcommerce.com/pricing
+          audience: https://spxcommerce.com
+          open_source: https://spxcommerce.com
+        pages:
+          - https://spxcommerce.com
+          - https://spxcommerce.com/pricing
+          - https://spxcommerce.com/about
+  - name: Experience Platforms
+    description: Digital experience platforms (DXPs) and headless CMS products where commerce is one module among content and marketing tools.
+    companies:
+      - name: Liferay
+        domain: liferay.com
+        url: https://liferay.com
+        description: Digital experience platform offering headless commerce, CMS and digital storefront capabilities.
+        product_type: digital experience platform
+        pricing: unknown
+        audience: enterprise organizations
+        open_source: partial
+        confidence: 0.95
+        sources:
+          description: https://liferay.com
+          product_type: https://liferay.com
+          pricing: https://liferay.com
+          audience: https://liferay.com
+          open_source: https://liferay.com
+        pages:
+          - https://liferay.com
+          - https://www.liferay.com/company/our-story
+      - name: Magnolia DXP
+        domain: magnolia-cms.com
+        url: https://magnolia-cms.com
+        description: Digital experience platform covering content, assets, personalization, analytics and commerce integrations like Emporix and commercetools.
+        product_type: DXP platform
+        pricing: unknown
+        audience: unknown
+        open_source: unknown
+        confidence: 0.95
+        sources:
+          description: https://magnolia-cms.com
+          product_type: https://magnolia-cms.com
+          pricing: https://magnolia-cms.com
+          audience: https://magnolia-cms.com
+          open_source: https://magnolia-cms.com
+        pages:
+          - https://magnolia-cms.com
+          - https://magnolia-cms.com/about/contact.html
+      - name: Sitecore
+        domain: sitecore.com
+        url: https://sitecore.com
+        description: Digital experience platform with content, marketing and a Commerce product among its platform offerings.
+        product_type: digital experience platform
+        pricing: unknown
+        audience: enterprise brands
+        open_source: no
+        confidence: 0.95
+        sources:
+          description: https://sitecore.com/company/contact-us
+          product_type: https://sitecore.com/company/contact-us
+          pricing: https://sitecore.com/company/contact-us
+          audience: https://sitecore.com
+          open_source: https://sitecore.com/company/contact-us
+        pages:
+          - https://sitecore.com
+          - https://sitecore.com/company/contact-us
+      - name: Bifröst Orbit
+        domain: bifrostorbit.com
+        url: https://bifrostorbit.com
+        description: Headless CMS and connected business tools sharing one sign-in and set of people.
+        product_type: headless CMS
+        pricing: unknown
+        audience: organisations
+        open_source: unknown
+        confidence: 0.55
+        sources:
+          description: https://bifrostorbit.com
+          product_type: https://bifrostorbit.com
+          pricing: https://bifrostorbit.com
+          audience: https://bifrostorbit.com
+          open_source: https://bifrostorbit.com
+        pages:
+          - https://bifrostorbit.com
+          - https://bifrostorbit.com/about/
+  - name: Storefront Frameworks
+    description: Frontend libraries and frameworks that supply the customer-facing storefront layer on top of any commerce backend.
+    companies:
+      - name: Alokai
+        domain: alokai.com
+        url: https://alokai.com
+        description: Agentic frontend platform for enterprise commerce, providing storefront, data layer, cloud, and monitoring for composable setups.
+        product_type: composable storefront platform
+        pricing: unknown
+        audience: enterprise brands
+        open_source: unknown
+        confidence: 0.95
+        sources:
+          description: https://alokai.com
+          product_type: https://alokai.com
+          pricing: https://alokai.com/pricing
+          audience: https://alokai.com
+          open_source: https://alokai.com
+        pages:
+          - https://alokai.com
+          - https://alokai.com/pricing
+      - name: Alokai
+        domain: vuestorefront.io
+        url: https://vuestorefront.io
+        description: Agentic frontend platform for enterprise commerce, providing storefront, data layer, and monitoring tools.
+        product_type: composable frontend platform
+        pricing: unknown
+        audience: enterprise commerce teams
+        open_source: unknown
+        confidence: 0.95
+        sources:
+          description: https://vuestorefront.io
+          product_type: https://vuestorefront.io
+          pricing: https://vuestorefront.io
+          audience: https://vuestorefront.io
+          open_source: https://vuestorefront.io
+        pages:
+          - https://vuestorefront.io
+          - https://vuestorefront.io/pricing
+          - https://vuestorefront.io/about-us
+      - name: Catalyst
+        domain: catalyst.dev
+        url: https://catalyst.dev
+        description: Next.js and React storefront framework with UI kit and GraphQL client for BigCommerce composable commerce.
+        product_type: storefront framework
+        pricing: unknown
+        audience: developers and brands
+        open_source: unknown
+        confidence: 0.95
+        sources:
+          description: https://catalyst.dev
+          product_type: https://catalyst.dev
+          pricing: https://catalyst.dev
+          audience: https://catalyst.dev
+          open_source: https://catalyst.dev
+        pages:
+          - https://catalyst.dev
+      - name: Front-Commerce
+        domain: front-commerce.com
+        url: https://front-commerce.com
+        description: Frontend-as-a-service providing a headless, composable storefront built on React and Remix for eCommerce.
+        product_type: headless frontend service
+        pricing: unknown
+        audience: merchants and developers
+        open_source: unknown
+        confidence: 0.95
+        sources:
+          description: https://front-commerce.com
+          product_type: https://front-commerce.com
+          pricing: https://front-commerce.com
+          audience: https://front-commerce.com
+          open_source: https://front-commerce.com
+        pages:
+          - https://front-commerce.com
+      - name: Rapidez
+        domain: rapidez.io
+        url: https://rapidez.io
+        description: Free open-source headless frontend for Magento 2 built on Laravel, Vue and Tailwind for fast webshops.
+        product_type: headless frontend
+        pricing: open-source
+        audience: webshops and agencies
+        open_source: yes
+        confidence: 0.9
+        sources:
+          description: https://rapidez.io
+          product_type: https://rapidez.io
+          pricing: https://rapidez.io
+          audience: https://rapidez.io
+          open_source: https://rapidez.io
+        pages:
+          - https://rapidez.io
+      - name: WooNuxt
+        domain: woonuxt.com
+        url: https://woonuxt.com
+        description: Nuxt storefront layer placed in front of WooCommerce, keeping existing WooCommerce products and orders.
+        product_type: headless storefront layer
+        pricing: paid
+        audience: WooCommerce teams and agencies
+        open_source: unknown
+        confidence: 0.9
+        sources:
+          description: https://woonuxt.com
+          product_type: https://woonuxt.com
+          pricing: https://woonuxt.com
+          audience: https://woonuxt.com
+          open_source: https://woonuxt.com
+        pages:
+          - https://woonuxt.com
+      - name: Laioutr
+        domain: laioutr.com
+        url: https://laioutr.com
+        description: Agentic frontend management platform for building shops and websites with marketing, content and development teams.
+        product_type: frontend management platform
+        pricing: unknown
+        audience: marketing and development teams
+        open_source: unknown
+        confidence: 0.85
+        sources:
+          description: https://laioutr.com/about-us
+          product_type: https://laioutr.com/about-us
+          pricing: https://laioutr.com/pricing
+          audience: https://laioutr.com
+          open_source: https://laioutr.com
+        pages:
+          - https://laioutr.com
+          - https://laioutr.com/pricing
+          - https://laioutr.com/about-us
+      - name: storefront.js
+        domain: storefrontjs.com
+        url: https://storefrontjs.com
+        description: Composable ecommerce platform with REST API, SDKs, and Nuxt/Next.js storefront components.
+        product_type: headless commerce API
+        pricing: freemium
+        audience: developers and merchants
+        open_source: yes
+        confidence: 0.6
+        sources:
+          description: https://storefrontjs.com
+          product_type: https://storefrontjs.com
+          pricing: https://storefrontjs.com
+          audience: https://storefrontjs.com
+          open_source: https://storefrontjs.com
+        pages:
+          - https://storefrontjs.com
+  - name: Commerce APIs and Components
+    description: Single-purpose APIs, embeddable carts and checkouts, and search services that add commerce functions to existing sites or apps.
+    companies:
+      - name: API2Cart
+        domain: api2cart.com
+        url: https://api2cart.com
+        description: Unified eCommerce API that lets software connect to many online store platforms through one integration.
+        product_type: eCommerce API integration
+        pricing: unknown
+        audience: SaaS developers and startups
+        open_source: unknown
+        confidence: 0.9
+        sources:
+          description: https://api2cart.com
+          product_type: https://api2cart.com
+          pricing: https://api2cart.com
+          audience: https://api2cart.com
+          open_source: https://api2cart.com
+        pages:
+          - https://api2cart.com
+      - name: CartQL
+        domain: cartql.com
+        url: https://cartql.com
+        description: GraphQL and MCP shopping cart API for adding carts to any site, app or AI agent.
+        product_type: cart API
+        pricing: freemium
+        audience: developers
+        open_source: unknown
+        confidence: 0.9
+        sources:
+          description: https://cartql.com
+          product_type: https://cartql.com
+          pricing: https://cartql.com
+          audience: https://cartql.com
+          open_source: https://cartql.com
+        pages:
+          - https://cartql.com
+      - name: Algolia
+        domain: algolia.com
+        url: https://algolia.com
+        description: AI-driven search, recommendations, personalization and browse APIs for digital experiences.
+        product_type: search API
+        pricing: unknown
+        audience: unknown
+        open_source: unknown
+        confidence: 0.85
+        sources:
+          description: https://algolia.com
+          product_type: https://algolia.com
+          pricing: https://algolia.com/pricing
+          audience: https://algolia.com
+          open_source: https://algolia.com
+        pages:
+          - https://algolia.com
+          - https://algolia.com/pricing
+          - https://algolia.com/about
+      - name: Foxy Commerce
+        domain: foxy.io
+        url: https://foxy.io
+        description: Hosted cart and checkout that adds ecommerce selling to an existing website.
+        product_type: hosted cart checkout
+        pricing: freemium
+        audience: merchants, developers
+        open_source: unknown
+        confidence: 0.85
+        sources:
+          description: https://foxy.io
+          product_type: https://foxy.io
+          pricing: https://foxy.io
+          audience: https://foxy.io
+          open_source: https://foxy.io
+        pages:
+          - https://foxy.io
+          - https://foxy.io/pricing
+          - https://foxy.io/about-us
+      - name: Snipcart
+        domain: snipcart.com
+        url: https://snipcart.com
+        description: Embeddable JavaScript shopping cart and checkout that adds ecommerce to any website, using APIs and webhooks.
+        product_type: embeddable shopping cart
+        pricing: usage-based
+        audience: developers and agencies
+        open_source: unknown
+        confidence: 0.85
+        sources:
+          description: https://snipcart.com
+          product_type: https://snipcart.com
+          pricing: https://snipcart.com/pricing
+          audience: https://snipcart.com/about
+          open_source: https://snipcart.com
+        pages:
+          - https://snipcart.com
+          - https://snipcart.com/pricing
+          - https://snipcart.com/about
+      - name: Brainerce
+        domain: brainerce.com
+        url: https://brainerce.com
+        description: Commerce platform giving vibe-coded stores payments, inventory, tax and orders via SDK.
+        product_type: commerce platform API
+        pricing: freemium
+        audience: vibe-coding store builders
+        open_source: unknown
+        confidence: 0.75
+        sources:
+          description: https://brainerce.com
+          product_type: https://brainerce.com
+          pricing: https://brainerce.com
+          audience: https://brainerce.com
+          open_source: https://brainerce.com
+        pages:
+          - https://brainerce.com
+      - name: Hydra
+        domain: hydrajs.dev
+        url: https://hydrajs.dev
+        description: Hosted headless commerce API with admin panel and TypeScript SDK for developers.
+        product_type: commerce API
+        pricing: freemium
+        audience: developers
+        open_source: unknown
+        confidence: 0.6
+        sources:
+          description: https://hydrajs.dev
+          product_type: https://hydrajs.dev
+          pricing: https://hydrajs.dev/pricing
+          audience: https://hydrajs.dev
+          open_source: https://hydrajs.dev
+        pages:
+          - https://hydrajs.dev
+          - https://hydrajs.dev/pricing
+  - name: AI Store Builders
+    description: Products that use generative AI to create and launch online stores from prompts or simple setup flows.
+    companies:
+      - name: Bazaar
+        domain: buildbazaar.io
+        url: https://buildbazaar.io
+        description: AI store builder with storefront, checkout, POS and a GraphQL API for headless builds.
+        product_type: AI store builder
+        pricing: paid
+        audience: online merchants
+        open_source: unknown
+        confidence: 0.95
+        sources:
+          description: https://buildbazaar.io
+          product_type: https://buildbazaar.io
+          pricing: https://buildbazaar.io/pricing
+          audience: https://buildbazaar.io
+          open_source: https://buildbazaar.io
+        pages:
+          - https://buildbazaar.io
+          - https://buildbazaar.io/pricing
+      - name: Your Next Store
+        domain: yns.store
+        url: https://yns.store
+        description: AI-native ecommerce platform that builds working online stores from a text prompt.
+        product_type: AI store builder
+        pricing: freemium
+        audience: online merchants
+        open_source: unknown
+        confidence: 0.95
+        sources:
+          description: https://yns.store
+          product_type: https://yns.store
+          pricing: https://yns.store
+          audience: https://yns.store
+          open_source: https://yns.store
+        pages:
+          - https://yns.store
+  - name: Platform Connectors and Sync
+    description: Tools that sync products and data between commerce platforms and website builders or CMSs to enable headless storefronts.
+    companies:
+      - name: Looop
+        domain: uselooop.com
+        url: https://uselooop.com
+        description: Syncs Shopify data into Webflow CMS so teams can build headless storefronts without code export.
+        product_type: Shopify-Webflow connector
+        pricing: unknown
+        audience: Webflow designers
+        open_source: unknown
+        confidence: 0.95
+        sources:
+          description: https://uselooop.com
+          product_type: https://uselooop.com
+          pricing: https://uselooop.com
+          audience: https://uselooop.com
+          open_source: https://uselooop.com
+        pages:
+          - https://uselooop.com
+      - name: Storesynk
+        domain: storesynk.com
+        url: https://storesynk.com
+        description: Connects Shopify commerce to Webflow, syncing products to the Webflow CMS while checkout runs on Shopify.
+        product_type: Shopify-Webflow integration
+        pricing: freemium
+        audience: Webflow and Shopify merchants
+        open_source: unknown
+        confidence: 0.95
+        sources:
+          description: https://storesynk.com
+          product_type: https://storesynk.com
+          pricing: https://storesynk.com/pricing
+          audience: https://storesynk.com
+          open_source: https://storesynk.com
+        pages:
+          - https://storesynk.com
+          - https://storesynk.com/pricing
+      - name: Framer Commerce
+        domain: framercommerce.com
+        url: https://framercommerce.com
+        description: Framer plugin that syncs Shopify products into Framer to build headless Shopify storefronts.
+        product_type: Shopify storefront plugin
+        pricing: freemium
+        audience: Shopify merchants
+        open_source: unknown
+        confidence: 0.9
+        sources:
+          description: https://framercommerce.com
+          product_type: https://framercommerce.com
+          pricing: https://framercommerce.com/pricing
+          audience: https://framercommerce.com
+          open_source: https://framercommerce.com
+        pages:
+          - https://framercommerce.com
+          - https://framercommerce.com/pricing
+      - name: Trama
+        domain: gotrama.com
+        url: https://gotrama.com
+        description: Operations layer monitoring Shopify, Wix, and Webflow sites, plus an SDK for headless custom frontends.
+        product_type: agency ops layer and SDK
+        pricing: freemium
+        audience: agencies and freelancers
+        open_source: unknown
+        confidence: 0.7
+        sources:
+          description: https://gotrama.com
+          product_type: https://gotrama.com
+          pricing: https://gotrama.com/pricing
+          audience: https://gotrama.com
+          open_source: https://gotrama.com
+        pages:
+          - https://gotrama.com
+          - https://gotrama.com/pricing
+          - https://gotrama.com/about
+  - name: Agencies and Services
+    description: Consultancies and development firms that build custom headless storefronts for clients rather than selling a product.
+    companies:
+      - name: Commerce-UI
+        domain: commerce-ui.com
+        url: https://commerce-ui.com
+        description: Shopify Plus agency building custom headless storefronts with Hydrogen, Next.js, and Sanity for brands.
+        product_type: headless agency services
+        pricing: unknown
+        audience: demanding brands
+        open_source: unknown
+        confidence: 0.9
+        sources:
+          description: https://commerce-ui.com
+          product_type: https://commerce-ui.com
+          pricing: https://commerce-ui.com
+          audience: https://commerce-ui.com
+          open_source: https://commerce-ui.com
+        pages:
+          - https://commerce-ui.com
+          - https://commerce-ui.com/about
+      - name: weLabs
+        domain: welabs.dev
+        url: https://welabs.dev
+        description: Software engineering firm that also offers headless WooCommerce and Dokan storefront solutions.
+        product_type: headless storefront services
+        pricing: unknown
+        audience: store and marketplace owners
+        open_source: unknown
+        confidence: 0.9
+        sources:
+          description: https://welabs.dev
+          product_type: https://welabs.dev
+          pricing: https://welabs.dev
+          audience: https://welabs.dev
+          open_source: https://welabs.dev
+        pages:
+          - https://welabs.dev
+          - https://welabs.dev/about-us/

@@ -1,0 +1,875 @@
+# Open Market Map — edit freely, then run: open-market-map render <this file>
+# Move a company by cutting its block into another category; rename categories in place.
+title: Vector databases market map
+query: Vector databases
+generated_at: 2026-12-11T14:56:29.999Z
+theme: light
+categories:
+  - name: Dedicated Vector Databases
+    description: Purpose-built databases whose core product is storing and querying vector embeddings.
+    companies:
+      - name: Milvus
+        domain: milvus.io
+        url: https://milvus.io
+        description: Open-source vector database built for GenAI applications, scaling to billions of vectors.
+        product_type: open-source vector database
+        pricing: open-source
+        audience: GenAI developers
+        open_source: yes
+        confidence: 0.95
+        sources:
+          description: https://milvus.io
+          product_type: https://milvus.io
+          pricing: https://milvus.io
+          audience: https://milvus.io
+          open_source: https://milvus.io
+        pages:
+          - https://milvus.io
+      - name: Pinecone
+        domain: pinecone.io
+        url: https://pinecone.io
+        description: Fully managed vector database for AI, with Nexus knowledge engine and tiered plans including a free Starter.
+        product_type: managed vector database
+        pricing: freemium
+        audience: AI developers and enterprises
+        open_source: partial
+        confidence: 0.95
+        sources:
+          description: https://pinecone.io
+          product_type: https://pinecone.io
+          pricing: https://www.pinecone.io/pricing/
+          audience: https://www.pinecone.io/company/
+          open_source: https://pinecone.io
+        pages:
+          - https://pinecone.io
+          - https://www.pinecone.io/company/
+          - https://www.pinecone.io/pricing/
+      - name: Qdrant
+        domain: qdrant.tech
+        url: https://qdrant.tech
+        description: Offers Qdrant vector search engine in self-hosted and managed cloud deployment options.
+        product_type: vector search engine
+        pricing: freemium
+        audience: developers and enterprises
+        open_source: unknown
+        confidence: 0.95
+        sources:
+          description: https://qdrant.tech
+          product_type: https://qdrant.tech
+          pricing: https://qdrant.tech
+          audience: https://qdrant.tech
+          open_source: https://qdrant.tech
+        pages:
+          - https://qdrant.tech
+          - https://qdrant.tech/about-us/
+          - https://qdrant.tech/pricing/
+      - name: Qdrant
+        domain: qdrant.io
+        url: https://qdrant.io
+        description: Vector search engine offered as self-hosted, managed cloud, hybrid cloud, and private cloud deployments.
+        product_type: vector search engine
+        pricing: unknown
+        audience: developers
+        open_source: unknown
+        confidence: 0.95
+        sources:
+          description: https://qdrant.io
+          product_type: https://qdrant.io
+          pricing: https://qdrant.io
+          audience: https://qdrant.io
+          open_source: https://qdrant.io
+        pages:
+          - https://qdrant.io
+      - name: Zilliz
+        domain: zilliz.com
+        url: https://zilliz.com
+        description: Offers fully managed Zilliz Cloud, a Vector Lakebase service built on Milvus.
+        product_type: managed vector database
+        pricing: freemium
+        audience: AI application teams
+        open_source: partial
+        confidence: 0.95
+        sources:
+          description: https://zilliz.com
+          product_type: https://zilliz.com
+          pricing: https://zilliz.com/pricing
+          audience: https://zilliz.com
+          open_source: https://zilliz.com
+        pages:
+          - https://zilliz.com
+          - https://zilliz.com/about
+          - https://zilliz.com/pricing
+      - name: SemaDB
+        domain: semadb.com
+        url: https://semadb.com
+        description: Multi-index hybrid vector database and search engine with a simple JSON REST API.
+        product_type: vector database
+        pricing: unknown
+        audience: developers
+        open_source: unknown
+        confidence: 0.9
+        sources:
+          description: https://semadb.com
+          product_type: https://semadb.com
+          pricing: https://semadb.com
+          audience: https://semadb.com
+          open_source: https://semadb.com
+        pages:
+          - https://semadb.com
+      - name: turbopuffer
+        domain: turbopuffer.com
+        url: https://turbopuffer.com
+        description: Vector and full-text search database built on object storage, with metadata filtering and hybrid search.
+        product_type: vector database
+        pricing: usage-based
+        audience: AI application developers
+        open_source: unknown
+        confidence: 0.9
+        sources:
+          description: https://turbopuffer.com
+          product_type: https://turbopuffer.com
+          pricing: https://turbopuffer.com/pricing
+          audience: https://turbopuffer.com
+          open_source: https://turbopuffer.com
+        pages:
+          - https://turbopuffer.com
+          - https://turbopuffer.com/pricing
+          - https://turbopuffer.com/about
+      - name: Weaviate
+        domain: weaviate.io
+        url: https://weaviate.io
+        description: Creates open-source, AI-first infrastructure software, according to its company page.
+        product_type: AI infrastructure software
+        pricing: unknown
+        audience: developers and enterprises
+        open_source: yes
+        confidence: 0.85
+        sources:
+          description: https://weaviate.io/company/about-us
+          product_type: https://weaviate.io/company/about-us
+          pricing: https://weaviate.io
+          audience: https://weaviate.io
+          open_source: https://weaviate.io/company/about-us
+        pages:
+          - https://weaviate.io
+          - https://weaviate.io/company/about-us
+      - name: Chroma
+        domain: trychroma.com
+        url: https://trychroma.com
+        description: Open-source search infrastructure for AI offering vector, full-text, regex, and metadata search.
+        product_type: search database
+        pricing: unknown
+        audience: developers
+        open_source: yes
+        confidence: 0.8
+        sources:
+          description: https://trychroma.com
+          product_type: https://trychroma.com
+          pricing: https://trychroma.com
+          audience: https://trychroma.com
+          open_source: https://trychroma.com
+        pages:
+          - https://trychroma.com
+          - https://www.trychroma.com/company
+      - name: MyScale
+        domain: myscale.com
+        url: https://myscale.com
+        description: SQL-compatible vector database offering vector, text, and filtered search for GenAI applications.
+        product_type: SQL vector database
+        pricing: unknown
+        audience: GenAI developers
+        open_source: unknown
+        confidence: 0.8
+        sources:
+          description: https://myscale.com
+          product_type: https://myscale.com
+          pricing: https://myscale.com
+          audience: https://myscale.com
+          open_source: https://myscale.com
+        pages:
+          - https://myscale.com
+          - https://www.myscale.com/pricing
+      - name: Activeloop
+        domain: activeloop.ai
+        url: https://activeloop.ai
+        description: Offers Deeplake, a vector and tensor database for AI agents, plus Hivemind memory and Refinery.
+        product_type: vector database
+        pricing: unknown
+        audience: startups and enterprises
+        open_source: unknown
+        confidence: 0.7
+        sources:
+          description: https://activeloop.ai
+          product_type: https://activeloop.ai
+          pricing: https://www.activeloop.ai/pricing/
+          audience: https://activeloop.ai
+          open_source: https://activeloop.ai
+        pages:
+          - https://activeloop.ai
+          - https://www.activeloop.ai/pricing/
+          - https://www.activeloop.ai/about/
+  - name: Multi-Model Databases
+    description: General-purpose databases that add vector search alongside transactional, caching, or analytical workloads.
+    companies:
+      - name: MongoDB
+        domain: mongodb.com
+        url: https://mongodb.com
+        description: Offers a database platform with Atlas Vector Search for building AI apps.
+        product_type: database platform
+        pricing: freemium
+        audience: developers
+        open_source: unknown
+        confidence: 0.9
+        sources:
+          description: https://mongodb.com
+          product_type: https://mongodb.com
+          pricing: https://mongodb.com
+          audience: https://mongodb.com
+          open_source: https://mongodb.com
+        pages:
+          - https://mongodb.com
+          - https://www.mongodb.com/company/blog/innovation/vertex-ai-mongodb-for-intelligent-retail-pricing
+      - name: SingleStore
+        domain: singlestore.com
+        url: https://singlestore.com
+        description: Database platform for transactions, analytics and search, with vector and full-text search in one engine.
+        product_type: database platform
+        pricing: freemium
+        audience: enterprises
+        open_source: unknown
+        confidence: 0.9
+        sources:
+          description: https://singlestore.com
+          product_type: https://singlestore.com
+          pricing: https://singlestore.com
+          audience: https://singlestore.com
+          open_source: https://singlestore.com
+        pages:
+          - https://singlestore.com
+          - https://www.singlestore.com/company/andy-wild/
+      - name: PingCAP (TiDB)
+        domain: pingcap.co.jp
+        url: https://pingcap.co.jp
+        description: MySQL-compatible distributed SQL database that also offers vector search for AI workloads.
+        product_type: distributed SQL database
+        pricing: freemium
+        audience: enterprise fintech and SaaS
+        open_source: unknown
+        confidence: 0.85
+        sources:
+          description: https://pingcap.co.jp
+          product_type: https://pingcap.co.jp
+          pricing: https://pingcap.co.jp
+          audience: https://pingcap.co.jp
+          open_source: https://pingcap.co.jp
+        pages:
+          - https://pingcap.co.jp
+          - https://pingcap.co.jp/about-us/
+      - name: TiDB
+        domain: tidb.io
+        url: https://tidb.io
+        description: Open-source distributed SQL database with vector search and RAG pipelines for AI applications.
+        product_type: distributed SQL database
+        pricing: unknown
+        audience: developers building AI apps
+        open_source: yes
+        confidence: 0.85
+        sources:
+          description: https://tidb.io
+          product_type: https://tidb.io
+          pricing: https://tidb.io
+          audience: https://tidb.io
+          open_source: https://tidb.io
+        pages:
+          - https://tidb.io
+      - name: DataStax
+        domain: datastax.com
+        url: https://datastax.com
+        description: Offers Astra DB, a Cassandra-based NoSQL database with vector search, plus the open-source Langflow tool.
+        product_type: NoSQL vector database
+        pricing: unknown
+        audience: enterprises
+        open_source: partial
+        confidence: 0.8
+        sources:
+          description: https://datastax.com
+          product_type: https://datastax.com
+          pricing: https://datastax.com
+          audience: https://datastax.com
+          open_source: https://datastax.com
+        pages:
+          - https://datastax.com
+      - name: Redis
+        domain: redis.io
+        url: https://redis.io
+        description: Real-time data platform offering caching, streaming, search, and agent memory, with vector search customers cited.
+        product_type: in-memory data platform
+        pricing: unknown
+        audience: developers and enterprises
+        open_source: partial
+        confidence: 0.8
+        sources:
+          description: https://redis.io
+          product_type: https://redis.io
+          pricing: https://redis.io
+          audience: https://redis.io
+          open_source: https://redis.io
+        pages:
+          - https://redis.io
+          - https://redis.io/about/
+      - name: Redis
+        domain: redis.com
+        url: https://redis.com
+        description: Real-time data platform with in-memory database, caching, search and agent memory features.
+        product_type: in-memory database
+        pricing: unknown
+        audience: unknown
+        open_source: partial
+        confidence: 0.8
+        sources:
+          description: https://redis.com
+          product_type: https://redis.com
+          pricing: https://redis.com
+          audience: https://redis.com
+          open_source: https://redis.com
+        pages:
+          - https://redis.com
+          - https://redis.com/about/redis-stack/
+      - name: CrateDB
+        domain: cratedb.com
+        url: https://cratedb.com
+        description: Real-time analytics database offering SQL with time-series, document, full-text, and vector data models.
+        product_type: analytics database
+        pricing: unknown
+        audience: real-time analytics teams
+        open_source: partial
+        confidence: 0.6
+        sources:
+          description: https://cratedb.com
+          product_type: https://cratedb.com
+          pricing: https://cratedb.com
+          audience: https://cratedb.com
+          open_source: https://cratedb.com
+        pages:
+          - https://cratedb.com
+      - name: Upstash
+        domain: upstash.com
+        url: https://upstash.com
+        description: Serverless data platform with Redis, Vector, QStash, Workflow, Box and Blob products.
+        product_type: serverless vector database
+        pricing: freemium
+        audience: developers
+        open_source: unknown
+        confidence: 0.55
+        sources:
+          description: https://upstash.com
+          product_type: https://upstash.com
+          pricing: https://upstash.com/pricing/vector
+          audience: https://upstash.com
+          open_source: https://upstash.com
+        pages:
+          - https://upstash.com
+          - https://upstash.com/about
+          - https://upstash.com/pricing/vector
+  - name: Postgres-Based Databases
+    description: Postgres databases or extensions that provide vector search on top of the Postgres engine.
+    companies:
+      - name: Neon
+        domain: neon.tech
+        url: https://neon.tech
+        description: Serverless Postgres database with branching, autoscaling, and vector, keyword, and hybrid search features.
+        product_type: serverless Postgres database
+        pricing: unknown
+        audience: app developers
+        open_source: unknown
+        confidence: 0.9
+        sources:
+          description: https://neon.tech
+          product_type: https://neon.tech
+          pricing: https://neon.tech
+          audience: https://neon.tech
+          open_source: https://neon.tech
+        pages:
+          - https://neon.tech
+      - name: ParadeDB
+        domain: paradedb.com
+        url: https://paradedb.com
+        description: Postgres extension adding full-text, vector search, filters, facets and joins to Postgres.
+        product_type: Postgres search extension
+        pricing: freemium
+        audience: developers using Postgres
+        open_source: unknown
+        confidence: 0.9
+        sources:
+          description: https://paradedb.com
+          product_type: https://paradedb.com
+          pricing: https://www.paradedb.com/pricing
+          audience: https://paradedb.com
+          open_source: https://paradedb.com
+        pages:
+          - https://paradedb.com
+          - https://www.paradedb.com/pricing
+          - https://www.paradedb.com/about
+      - name: Supabase
+        domain: supabase.com
+        url: https://supabase.com
+        description: Hosted Postgres platform with a Vector module for storing, indexing and searching embeddings.
+        product_type: managed Postgres platform
+        pricing: freemium
+        audience: application developers
+        open_source: unknown
+        confidence: 0.9
+        sources:
+          description: https://supabase.com
+          product_type: https://supabase.com
+          pricing: https://supabase.com/blog/pricing
+          audience: https://supabase.com
+          open_source: https://supabase.com
+        pages:
+          - https://supabase.com
+          - https://supabase.com/blog/pricing
+          - https://supabase.com/contribute/about
+      - name: Tiger Data
+        domain: tigerdata.com
+        url: https://tigerdata.com
+        description: Cloud Postgres platform for time-series, real-time analytics, and search including vector search.
+        product_type: managed Postgres database
+        pricing: unknown
+        audience: startups, enterprises
+        open_source: partial
+        confidence: 0.9
+        sources:
+          description: https://tigerdata.com
+          product_type: https://tigerdata.com
+          pricing: https://tigerdata.com
+          audience: https://tigerdata.com
+          open_source: https://tigerdata.com
+        pages:
+          - https://tigerdata.com
+          - https://www.tigerdata.com/pricing
+          - https://www.tigerdata.com/about
+      - name: TigerData (formerly Timescale)
+        domain: timescale.com
+        url: https://timescale.com
+        description: Postgres-based cloud database for time-series, real-time analytics, and hybrid keyword and vector search.
+        product_type: managed Postgres database
+        pricing: unknown
+        audience: industrial machine-data teams
+        open_source: partial
+        confidence: 0.9
+        sources:
+          description: https://timescale.com
+          product_type: https://timescale.com
+          pricing: https://timescale.com
+          audience: https://timescale.com
+          open_source: https://timescale.com
+        pages:
+          - https://timescale.com
+  - name: Search Engines
+    description: Full-text and relevance search engines that have added vector and hybrid search capabilities.
+    companies:
+      - name: Manticore Search
+        domain: manticoresearch.com
+        url: https://manticoresearch.com
+        description: Open-source database offering full-text, typo-tolerant, vector, and hybrid search, queried over SQL or HTTP.
+        product_type: search database
+        pricing: open-source
+        audience: unknown
+        open_source: yes
+        confidence: 0.9
+        sources:
+          description: https://manticoresearch.com
+          product_type: https://manticoresearch.com
+          pricing: https://manticoresearch.com
+          audience: https://manticoresearch.com
+          open_source: https://manticoresearch.com
+        pages:
+          - https://manticoresearch.com
+          - https://manticoresearch.com/zh/about/
+      - name: Meilisearch
+        domain: meilisearch.com
+        url: https://meilisearch.com
+        description: Search platform offering full-text, vector and hybrid search, with a managed cloud and open-source engine.
+        product_type: search engine
+        pricing: freemium
+        audience: developers and teams
+        open_source: yes
+        confidence: 0.9
+        sources:
+          description: https://www.meilisearch.com/pricing
+          product_type: https://www.meilisearch.com/pricing
+          pricing: https://www.meilisearch.com/pricing
+          audience: https://meilisearch.com
+          open_source: https://www.meilisearch.com/pricing
+        pages:
+          - https://meilisearch.com
+          - https://www.meilisearch.com/pricing
+      - name: OpenSearch
+        domain: opensearch.org
+        url: https://opensearch.org
+        description: Open-source search and analytics engine with a vector engine for AI applications.
+        product_type: search engine
+        pricing: open-source
+        audience: search developers
+        open_source: yes
+        confidence: 0.9
+        sources:
+          description: https://opensearch.org
+          product_type: https://opensearch.org
+          pricing: https://opensearch.org
+          audience: https://opensearch.org
+          open_source: https://opensearch.org
+        pages:
+          - https://opensearch.org
+          - https://opensearch.org/about/
+      - name: Elastic
+        domain: elastic.co
+        url: https://elastic.co
+        description: Search database offering vector and hybrid search, alongside observability and security products.
+        product_type: search database
+        pricing: usage-based
+        audience: development teams
+        open_source: unknown
+        confidence: 0.85
+        sources:
+          description: https://elastic.co
+          product_type: https://elastic.co
+          pricing: https://www.elastic.co/es/pricing/benefits
+          audience: https://elastic.co
+          open_source: https://elastic.co
+        pages:
+          - https://elastic.co
+          - https://www.elastic.co/es/about/press/elastic-to-join-forces-with-build-security-to-enhance-support-for-cloud-native-security
+          - https://www.elastic.co/es/pricing/benefits
+      - name: WarpSearch
+        domain: warpsearch.io
+        url: https://warpsearch.io
+        description: Serverless search engine offering keyword, vector, geo and graph search with Elasticsearch-compatible APIs.
+        product_type: serverless search engine
+        pricing: usage-based
+        audience: developers and engineering teams
+        open_source: unknown
+        confidence: 0.85
+        sources:
+          description: https://warpsearch.io
+          product_type: https://warpsearch.io
+          pricing: https://warpsearch.io/pricing
+          audience: https://warpsearch.io
+          open_source: https://warpsearch.io
+        pages:
+          - https://warpsearch.io
+          - https://warpsearch.io/pricing
+      - name: Vespa
+        domain: vespa.ai
+        url: https://vespa.ai
+        description: Site could not be read (blocked or JavaScript-only).
+        product_type: ""
+        pricing: unknown
+        audience: ""
+        open_source: unknown
+        confidence: 0.8
+        sources:
+          description: https://vespa.ai
+          product_type: https://vespa.ai
+          pricing: https://vespa.ai
+          audience: https://vespa.ai
+          open_source: https://vespa.ai
+        pages:
+          - https://vespa.ai
+        unreadable: true
+      - name: TopK
+        domain: topk.io
+        url: https://topk.io
+        description: Retrieval engine built on object storage offering dense, sparse, multi-vector, and regex search with hosted embeddings.
+        product_type: retrieval search engine
+        pricing: usage-based
+        audience: AI teams
+        open_source: partial
+        confidence: 0.6
+        sources:
+          description: https://topk.io
+          product_type: https://topk.io
+          pricing: https://www.topk.io/pricing
+          audience: https://topk.io
+          open_source: https://topk.io
+        pages:
+          - https://topk.io
+          - https://www.topk.io/pricing
+      - name: Apache
+        domain: apache.org
+        url: https://apache.org
+        description: Site could not be read (blocked or JavaScript-only).
+        product_type: ""
+        pricing: unknown
+        audience: ""
+        open_source: unknown
+        confidence: 0.3
+        sources:
+          description: https://apache.org
+          product_type: https://apache.org
+          pricing: https://apache.org
+          audience: https://apache.org
+          open_source: https://apache.org
+        pages:
+          - https://apache.org
+        unreadable: true
+  - name: Retrieval and AI Platforms
+    description: Higher-level AI products that bundle retrieval, memory, or RAG with vector storage for end applications.
+    companies:
+      - name: Vectara
+        domain: vectara.com
+        url: https://vectara.com
+        description: Enterprise AI platform offering managed agents, retrieval, and RAG-based context for business data.
+        product_type: managed RAG platform
+        pricing: contact-sales
+        audience: enterprise semiconductor teams
+        open_source: unknown
+        confidence: 0.9
+        sources:
+          description: https://vectara.com
+          product_type: https://vectara.com
+          pricing: https://vectara.com
+          audience: https://vectara.com
+          open_source: https://vectara.com
+        pages:
+          - https://vectara.com
+          - https://www.vectara.com/company/about-us
+      - name: Epsilla
+        domain: epsilla.com
+        url: https://epsilla.com
+        description: Agent-as-a-Service platform for building and deploying vertical AI agents, with RAG and vector storage.
+        product_type: agent platform
+        pricing: freemium
+        audience: enterprises
+        open_source: unknown
+        confidence: 0.85
+        sources:
+          description: https://epsilla.com
+          product_type: https://epsilla.com
+          pricing: https://www.epsilla.com/pricing
+          audience: https://epsilla.com
+          open_source: https://epsilla.com
+        pages:
+          - https://epsilla.com
+          - https://www.epsilla.com/pricing
+      - name: Marqo
+        domain: marqo.ai
+        url: https://marqo.ai
+        description: AI-native product search platform that trains dedicated models on a retailer's catalog and shopper data.
+        product_type: AI product search
+        pricing: contact-sales
+        audience: enterprise retail brands
+        open_source: unknown
+        confidence: 0.8
+        sources:
+          description: https://marqo.ai
+          product_type: https://marqo.ai
+          pricing: https://marqo.ai
+          audience: https://www.marqo.ai/about
+          open_source: https://marqo.ai
+        pages:
+          - https://marqo.ai
+          - https://www.marqo.ai/about
+      - name: mem9
+        domain: mem9.ai
+        url: https://mem9.ai
+        description: Shared persistent memory layer for AI agents with hybrid recall and a visual dashboard.
+        product_type: agent memory layer
+        pricing: unknown
+        audience: AI agent developers
+        open_source: unknown
+        confidence: 0.8
+        sources:
+          description: https://mem9.ai
+          product_type: https://mem9.ai
+          pricing: https://mem9.ai
+          audience: https://mem9.ai
+          open_source: https://mem9.ai
+        pages:
+          - https://mem9.ai
+          - https://mem9.ai/pricing/
+  - name: Multimodal and Analytics Platforms
+    description: Data platforms built for multimodal, time-series, or analytics data where vector search is one component.
+    companies:
+      - name: ApertureDB
+        domain: aperturedata.io
+        url: https://aperturedata.io
+        description: Database platform unifying vector search, knowledge graph, and multimodal data for AI applications and agents.
+        product_type: multimodal database
+        pricing: freemium
+        audience: product and engineering teams
+        open_source: partial
+        confidence: 0.8
+        sources:
+          description: https://aperturedata.io
+          product_type: https://aperturedata.io
+          pricing: https://www.aperturedata.io/pricing
+          audience: https://aperturedata.io
+          open_source: https://aperturedata.io
+        pages:
+          - https://aperturedata.io
+          - https://www.aperturedata.io/company
+          - https://www.aperturedata.io/pricing
+      - name: KX
+        domain: kx.com
+        url: https://kx.com
+        description: Provides time-series and dual-mode analytics platforms, including KDB.AI, a vector database for analytics and AI.
+        product_type: time-series vector database
+        pricing: unknown
+        audience: financial services
+        open_source: unknown
+        confidence: 0.8
+        sources:
+          description: https://kx.com
+          product_type: https://kx.com
+          pricing: https://kx.com
+          audience: https://kx.com
+          open_source: https://kx.com
+        pages:
+          - https://kx.com
+          - https://kx.com/pricing/
+          - https://kx.com/about/
+      - name: LanceDB
+        domain: lancedb.com
+        url: https://lancedb.com
+        description: Multimodal lakehouse and vector database for search, curation, feature engineering, and training on Lance format.
+        product_type: multimodal lakehouse database
+        pricing: unknown
+        audience: AI research teams
+        open_source: partial
+        confidence: 0.8
+        sources:
+          description: https://lancedb.com
+          product_type: https://lancedb.com
+          pricing: https://lancedb.com
+          audience: https://lancedb.com
+          open_source: https://lancedb.com
+        pages:
+          - https://lancedb.com
+      - name: KDB.AI
+        domain: kdb.ai
+        url: https://kdb.ai
+        description: Vector database for contextual and time series search, with hybrid search and metadata filtering.
+        product_type: vector database
+        pricing: freemium
+        audience: enterprise AI teams
+        open_source: unknown
+        confidence: 0.55
+        sources:
+          description: https://kdb.ai
+          product_type: https://kdb.ai
+          pricing: https://kdb.ai
+          audience: https://kdb.ai
+          open_source: https://kdb.ai
+        pages:
+          - https://kdb.ai
+  - name: Services and Research Resources
+    description: Consultancies, community content, market research, and unclassifiable or unreadable sites that are not vector database vendors.
+    companies:
+      - name: Sease
+        domain: sease.io
+        url: https://sease.io
+        description: Information retrieval consultancy offering search services, training, and open-source search tools including Vector Search Doctor.
+        product_type: consulting and open-source tools
+        pricing: unknown
+        audience: organisations with search needs
+        open_source: partial
+        confidence: 0.9
+        sources:
+          description: https://sease.io
+          product_type: https://sease.io
+          pricing: https://sease.io
+          audience: https://sease.io
+          open_source: https://sease.io
+        pages:
+          - https://sease.io
+          - https://sease.io/about
+      - name: Chroma Cookbook
+        domain: chromadb.dev
+        url: https://chromadb.dev
+        description: Community cookbook of guides for ChromaDB covering API, clients, deployment, integrations and strategies.
+        product_type: open-source vector database
+        pricing: unknown
+        audience: developers
+        open_source: unknown
+        confidence: 0.75
+        sources:
+          description: https://chromadb.dev
+          product_type: https://chromadb.dev
+          pricing: https://chromadb.dev
+          audience: https://chromadb.dev
+          open_source: https://chromadb.dev
+        pages:
+          - https://chromadb.dev
+      - name: Marketsandmarkets
+        domain: marketsandmarkets.com
+        url: https://marketsandmarkets.com
+        description: Site could not be read (blocked or JavaScript-only).
+        product_type: ""
+        pricing: unknown
+        audience: ""
+        open_source: unknown
+        confidence: 0.6
+        sources:
+          description: https://marketsandmarkets.com
+          product_type: https://marketsandmarkets.com
+          pricing: https://marketsandmarkets.com
+          audience: https://marketsandmarkets.com
+          open_source: https://marketsandmarkets.com
+        pages:
+          - https://marketsandmarkets.com
+        unreadable: true
+      - name: Imagedelivery
+        domain: imagedelivery.net
+        url: https://imagedelivery.net
+        description: Site could not be read (blocked or JavaScript-only).
+        product_type: ""
+        pricing: unknown
+        audience: ""
+        open_source: unknown
+        confidence: 0.2
+        sources:
+          description: https://imagedelivery.net
+          product_type: https://imagedelivery.net
+          pricing: https://imagedelivery.net
+          audience: https://imagedelivery.net
+          open_source: https://imagedelivery.net
+        pages:
+          - https://imagedelivery.net
+        unreadable: true
+      - name: Modern-datatools
+        domain: modern-datatools.com
+        url: https://modern-datatools.com
+        description: Site could not be read (blocked or JavaScript-only).
+        product_type: ""
+        pricing: unknown
+        audience: ""
+        open_source: unknown
+        confidence: 0.2
+        sources:
+          description: https://modern-datatools.com
+          product_type: https://modern-datatools.com
+          pricing: https://modern-datatools.com
+          audience: https://modern-datatools.com
+          open_source: https://modern-datatools.com
+        pages:
+          - https://modern-datatools.com
+        unreadable: true
+      - name: Pxl
+        domain: pxl.to
+        url: https://pxl.to
+        description: Site could not be read (blocked or JavaScript-only).
+        product_type: ""
+        pricing: unknown
+        audience: ""
+        open_source: unknown
+        confidence: 0.2
+        sources:
+          description: https://pxl.to
+          product_type: https://pxl.to
+          pricing: https://pxl.to
+          audience: https://pxl.to
+          open_source: https://pxl.to
+        pages:
+          - https://pxl.to
+        unreadable: true

@@ -1,0 +1,629 @@
+# Open Market Map — edit freely, then run: open-market-map render <this file>
+# Move a company by cutting its block into another category; rename categories in place.
+title: Feature flag platforms market map
+query: Feature flag platforms
+generated_at: 2026-12-11T15:04:44.362Z
+theme: light
+categories:
+  - name: Enterprise Feature Management
+    description: Large commercial platforms that combine feature flags with release governance, compliance, and scale for big engineering organizations.
+    companies:
+      - name: LaunchDarkly
+        domain: launchdarkly.com
+        url: https://launchdarkly.com
+        description: Platform with feature flags, release automation, observability and experimentation tools for software delivery.
+        product_type: feature management platform
+        pricing: unknown
+        audience: unknown
+        open_source: unknown
+        confidence: 0.9
+        sources:
+          description: https://launchdarkly.com/pricing/
+          product_type: https://launchdarkly.com/pricing/
+          pricing: https://launchdarkly.com
+          audience: https://launchdarkly.com
+          open_source: https://launchdarkly.com
+        pages:
+          - https://launchdarkly.com
+          - https://launchdarkly.com/pricing/
+          - https://launchdarkly.com/about-us/
+      - name: Split
+        domain: split.io
+        url: https://split.io
+        description: Feature management and experimentation platform for feature flags; now part of Harness.
+        product_type: feature management platform
+        pricing: freemium
+        audience: engineering leaders
+        open_source: unknown
+        confidence: 0.85
+        sources:
+          description: https://split.io
+          product_type: https://split.io
+          pricing: https://split.io
+          audience: https://split.io
+          open_source: https://split.io
+        pages:
+          - https://split.io
+  - name: Experimentation-First Platforms
+    description: Vendors whose core product is A/B testing and experimentation, with feature flags serving as the delivery mechanism for tests.
+    companies:
+      - name: Eppo (now Datadog Experiments)
+        domain: geteppo.com
+        url: https://geteppo.com
+        description: Experimentation platform offering feature flagging and release management; now part of Datadog.
+        product_type: experimentation platform
+        pricing: unknown
+        audience: product teams
+        open_source: unknown
+        confidence: 0.9
+        sources:
+          description: https://geteppo.com
+          product_type: https://geteppo.com
+          pricing: https://geteppo.com
+          audience: https://geteppo.com/about-us
+          open_source: https://geteppo.com
+        pages:
+          - https://geteppo.com
+          - https://geteppo.com/about-us
+      - name: GrowthBook
+        domain: growthbook.io
+        url: https://growthbook.io
+        description: Warehouse-native platform for experimentation, feature flags and product analytics.
+        product_type: experimentation and feature flag platform
+        pricing: freemium
+        audience: product teams
+        open_source: unknown
+        confidence: 0.85
+        sources:
+          description: https://growthbook.io
+          product_type: https://growthbook.io
+          pricing: https://growthbook.io
+          audience: https://growthbook.io
+          open_source: https://growthbook.io
+        pages:
+          - https://growthbook.io
+          - https://growthbook.io/pricing
+          - https://growthbook.io/about
+      - name: Kameleoon
+        domain: kameleoon.com
+        url: https://kameleoon.com
+        description: AI-driven experimentation and feature management platform for optimizing websites and apps.
+        product_type: experimentation platform
+        pricing: paid
+        audience: marketing and product teams
+        open_source: unknown
+        confidence: 0.85
+        sources:
+          description: https://kameleoon.com
+          product_type: https://kameleoon.com
+          pricing: https://kameleoon.com/plans
+          audience: https://kameleoon.com
+          open_source: https://kameleoon.com
+        pages:
+          - https://kameleoon.com
+          - https://kameleoon.com/plans
+          - https://kameleoon.com/about
+      - name: Optimizely
+        domain: optimizely.com
+        url: https://optimizely.com
+        description: Digital experience platform whose experimentation product includes feature and server-side testing.
+        product_type: experimentation platform
+        pricing: contact-sales
+        audience: marketing and product teams
+        open_source: unknown
+        confidence: 0.85
+        sources:
+          description: https://optimizely.com/plans
+          product_type: https://optimizely.com/plans
+          pricing: https://optimizely.com/plans
+          audience: https://optimizely.com
+          open_source: https://optimizely.com
+        pages:
+          - https://optimizely.com
+          - https://optimizely.com/plans
+          - https://optimizely.com/company
+      - name: Statsig
+        domain: statsig.com
+        url: https://statsig.com
+        description: Experimentation and feature flag platform for releasing features and measuring their impact on customers.
+        product_type: experimentation platform
+        pricing: freemium
+        audience: engineering teams
+        open_source: unknown
+        confidence: 0.85
+        sources:
+          description: https://statsig.com
+          product_type: https://statsig.com
+          pricing: https://statsig.com
+          audience: https://statsig.com
+          open_source: https://statsig.com
+        pages:
+          - https://statsig.com
+          - https://statsig.com/pricing
+          - https://statsig.com/company
+      - name: Wingify
+        domain: wingify.com
+        url: https://wingify.com
+        description: Experimentation and feature management platform offering feature rollouts and feature experimentation, formerly VWO and AB Tasty.
+        product_type: experimentation platform
+        pricing: contact-sales
+        audience: product and marketing teams
+        open_source: unknown
+        confidence: 0.8
+        sources:
+          description: https://wingify.com
+          product_type: https://wingify.com
+          pricing: https://wingify.com/pricing/
+          audience: https://wingify.com
+          open_source: https://wingify.com
+        pages:
+          - https://wingify.com
+          - https://wingify.com/pricing/
+          - https://wingify.com/company/about-us/
+      - name: SignaKit
+        domain: signakit.com
+        url: https://signakit.com
+        description: Feature flags, A/B testing and experimentation platform with event-based pricing and no per-seat fees.
+        product_type: feature flag platform
+        pricing: freemium
+        audience: engineering teams
+        open_source: unknown
+        confidence: 0.6
+        sources:
+          description: https://signakit.com/pricing
+          product_type: https://signakit.com
+          pricing: https://signakit.com/pricing
+          audience: https://signakit.com
+          open_source: https://signakit.com
+        pages:
+          - https://signakit.com
+          - https://signakit.com/pricing
+  - name: Developer-Led Flag Services
+    description: Hosted, lightweight feature flag SaaS products aimed at developers, typically with simple pricing and quick setup.
+    companies:
+      - name: ConfigCat
+        domain: configcat.com
+        url: https://configcat.com
+        description: Hosted feature flag and configuration management service with user targeting and percentage rollouts.
+        product_type: hosted feature flag service
+        pricing: freemium
+        audience: development teams
+        open_source: partial
+        confidence: 0.85
+        sources:
+          description: https://configcat.com
+          product_type: https://configcat.com
+          pricing: https://configcat.com
+          audience: https://configcat.com
+          open_source: https://configcat.com
+        pages:
+          - https://configcat.com
+      - name: DevCycle
+        domain: devcycle.com
+        url: https://devcycle.com
+        description: OpenFeature-native feature management platform built to help developers ship features faster.
+        product_type: feature management platform
+        pricing: freemium
+        audience: engineering teams
+        open_source: unknown
+        confidence: 0.8
+        sources:
+          description: https://devcycle.com
+          product_type: https://devcycle.com
+          pricing: https://devcycle.com/pricing
+          audience: https://devcycle.com
+          open_source: https://devcycle.com
+        pages:
+          - https://devcycle.com
+          - https://devcycle.com/pricing
+          - https://devcycle.com/company/about-us
+      - name: RocketFlag
+        domain: rocketflag.app
+        url: https://rocketflag.app
+        description: Feature flag service with flat monthly pricing and unlimited seats, flags and evaluations.
+        product_type: feature flag service
+        pricing: freemium
+        audience: engineering teams
+        open_source: unknown
+        confidence: 0.8
+        sources:
+          description: https://rocketflag.app/pricing
+          product_type: https://rocketflag.app
+          pricing: https://rocketflag.app/pricing
+          audience: https://rocketflag.app
+          open_source: https://rocketflag.app
+        pages:
+          - https://rocketflag.app
+          - https://rocketflag.app/pricing
+      - name: feat
+        domain: feat.so
+        url: https://feat.so
+        description: Feature flag platform evaluating flags in-runtime and streaming changes live, with flat-rate, SDK-request-metered plans.
+        product_type: feature flag platform
+        pricing: freemium
+        audience: startups
+        open_source: unknown
+        confidence: 0.75
+        sources:
+          description: https://feat.so
+          product_type: https://feat.so
+          pricing: https://feat.so/pricing
+          audience: https://feat.so
+          open_source: https://feat.so
+        pages:
+          - https://feat.so
+          - https://feat.so/pricing
+      - name: Featureflip
+        domain: featureflip.io
+        url: https://featureflip.io
+        description: Feature flag platform that opens pull requests to delete flags once they stop making decisions.
+        product_type: feature flag platform
+        pricing: freemium
+        audience: engineering teams
+        open_source: unknown
+        confidence: 0.75
+        sources:
+          description: https://featureflip.io
+          product_type: https://featureflip.io
+          pricing: https://featureflip.io/pricing/
+          audience: https://featureflip.io
+          open_source: https://featureflip.io
+        pages:
+          - https://featureflip.io
+          - https://featureflip.io/pricing/
+      - name: Featureflow
+        domain: featureflow.com
+        url: https://featureflow.com
+        description: Feature flag management platform for progressive delivery, targeting, and instant kill switches.
+        product_type: feature flag platform
+        pricing: freemium
+        audience: development teams
+        open_source: unknown
+        confidence: 0.7
+        sources:
+          description: https://featureflow.com
+          product_type: https://featureflow.com
+          pricing: https://featureflow.com
+          audience: https://featureflow.com
+          open_source: https://featureflow.com
+        pages:
+          - https://featureflow.com
+      - name: Flagify
+        domain: flagify.dev
+        url: https://flagify.dev
+        description: Feature flag platform with a CLI, AI copilot, typed flag keys, and per-environment targeting for developers.
+        product_type: feature flag platform
+        pricing: freemium
+        audience: developer teams
+        open_source: partial
+        confidence: 0.7
+        sources:
+          description: https://flagify.dev
+          product_type: https://flagify.dev
+          pricing: https://flagify.dev/pricing
+          audience: https://flagify.dev
+          open_source: https://flagify.dev/about
+        pages:
+          - https://flagify.dev
+          - https://flagify.dev/pricing
+          - https://flagify.dev/about
+      - name: Tggl
+        domain: tggl.io
+        url: https://tggl.io
+        description: Feature flag platform for release management, A/B testing, remote configuration and kill switches.
+        product_type: feature flag platform
+        pricing: paid
+        audience: product and tech teams
+        open_source: unknown
+        confidence: 0.7
+        sources:
+          description: https://tggl.io
+          product_type: https://tggl.io
+          pricing: https://tggl.io/pricing
+          audience: https://tggl.io
+          open_source: https://tggl.io
+        pages:
+          - https://tggl.io
+          - https://tggl.io/pricing
+      - name: Toggley (Albright Labs)
+        domain: toggleyapp.com
+        url: https://toggleyapp.com
+        description: Toggley is a feature flag product offered by Albright Labs for developers.
+        product_type: feature flag product
+        pricing: unknown
+        audience: developers
+        open_source: unknown
+        confidence: 0.7
+        sources:
+          description: https://toggleyapp.com
+          product_type: https://toggleyapp.com
+          pricing: https://toggleyapp.com
+          audience: https://toggleyapp.com
+          open_source: https://toggleyapp.com
+        pages:
+          - https://toggleyapp.com
+          - https://toggleyapp.com/why-albright/about
+      - name: Flipper Cloud
+        domain: flippercloud.io
+        url: https://flippercloud.io
+        description: Hosted web UI and sync service for the open source Flipper feature flag gem, built for Ruby apps.
+        product_type: hosted feature flag service
+        pricing: freemium
+        audience: Ruby development teams
+        open_source: partial
+        confidence: 0.65
+        sources:
+          description: https://flippercloud.io
+          product_type: https://flippercloud.io
+          pricing: https://flippercloud.io/pricing
+          audience: https://flippercloud.io
+          open_source: https://flippercloud.io/pricing
+        pages:
+          - https://flippercloud.io
+          - https://flippercloud.io/pricing
+          - https://flippercloud.io/about
+      - name: Flaggr
+        domain: flaggr.dev
+        url: https://flaggr.dev
+        description: Feature flag platform that uses real-user analytics to advance or roll back rollouts automatically.
+        product_type: feature flag platform
+        pricing: freemium
+        audience: engineering teams
+        open_source: partial
+        confidence: 0.6
+        sources:
+          description: https://flaggr.dev
+          product_type: https://flaggr.dev
+          pricing: https://flaggr.dev/pricing
+          audience: https://flaggr.dev
+          open_source: https://flaggr.dev
+        pages:
+          - https://flaggr.dev
+          - https://flaggr.dev/pricing
+      - name: Onion Switch
+        domain: onionswitch.com
+        url: https://onionswitch.com
+        description: Feature flag tool for toggling flags per environment, with instant rollbacks, targeting, and scoped API keys.
+        product_type: feature flag tool
+        pricing: freemium
+        audience: product and dev teams
+        open_source: unknown
+        confidence: 0.6
+        sources:
+          description: https://onionswitch.com
+          product_type: https://onionswitch.com
+          pricing: https://onionswitch.com
+          audience: https://onionswitch.com
+          open_source: https://onionswitch.com
+        pages:
+          - https://onionswitch.com
+      - name: NanoFlags
+        domain: nanoflags.io
+        url: https://nanoflags.io
+        description: Feature flag platform with change approvals, scenario checks, protected environments, and SDKs.
+        product_type: feature flag platform
+        pricing: unknown
+        audience: developer teams
+        open_source: partial
+        confidence: 0.55
+        sources:
+          description: https://nanoflags.io
+          product_type: https://nanoflags.io
+          pricing: https://nanoflags.io
+          audience: https://nanoflags.io
+          open_source: https://nanoflags.io
+        pages:
+          - https://nanoflags.io
+          - https://nanoflags.io/pricing
+          - https://nanoflags.io/about
+  - name: Open-Source Flag Systems
+    description: Open-source feature flag tools and engines that can be self-hosted or run as infrastructure components, often with optional managed cloud.
+    companies:
+      - name: flagd
+        domain: flagd.dev
+        url: https://flagd.dev
+        description: Open source, OpenFeature-compliant feature flag evaluation engine that runs as a sidecar, in-process, or as a service.
+        product_type: feature flag evaluation engine
+        pricing: open-source
+        audience: unknown
+        open_source: yes
+        confidence: 0.9
+        sources:
+          description: https://flagd.dev
+          product_type: https://flagd.dev
+          pricing: https://flagd.dev
+          audience: https://flagd.dev
+          open_source: https://flagd.dev
+        pages:
+          - https://flagd.dev
+      - name: FlagForge
+        domain: flagforge.app
+        url: https://flagforge.app
+        description: Open-source, self-hosted feature flag platform with REST API and admin dashboard.
+        product_type: self-hosted feature flag platform
+        pricing: open-source
+        audience: self-hosting teams
+        open_source: yes
+        confidence: 0.9
+        sources:
+          description: https://flagforge.app
+          product_type: https://flagforge.app
+          pricing: https://flagforge.app
+          audience: https://flagforge.app
+          open_source: https://flagforge.app
+        pages:
+          - https://flagforge.app
+      - name: GO Feature Flag
+        domain: gofeatureflag.org
+        url: https://gofeatureflag.org
+        description: Open-source, OpenFeature-native feature flag system that runs on existing infrastructure without a database.
+        product_type: open-source feature flags
+        pricing: open-source
+        audience: engineering teams
+        open_source: yes
+        confidence: 0.9
+        sources:
+          description: https://gofeatureflag.org
+          product_type: https://gofeatureflag.org
+          pricing: https://gofeatureflag.org
+          audience: https://gofeatureflag.org
+          open_source: https://gofeatureflag.org
+        pages:
+          - https://gofeatureflag.org
+          - https://gofeatureflag.org/pricing
+      - name: FeatBit
+        domain: featbit.co
+        url: https://featbit.co
+        description: Open-source feature flag platform with self-hosted and cloud options for reducing release risk.
+        product_type: feature flag platform
+        pricing: freemium
+        audience: startups and enterprises
+        open_source: yes
+        confidence: 0.85
+        sources:
+          description: https://featbit.co
+          product_type: https://featbit.co
+          pricing: https://featbit.co/pricing
+          audience: https://featbit.co
+          open_source: https://featbit.co
+        pages:
+          - https://featbit.co
+          - https://featbit.co/pricing
+          - https://featbit.co/company
+      - name: Flipt
+        domain: flipt.io
+        url: https://flipt.io
+        description: Git-native feature flag platform where UI toggles become reviewable Git commits.
+        product_type: feature flag platform
+        pricing: freemium
+        audience: engineering teams
+        open_source: partial
+        confidence: 0.7
+        sources:
+          description: https://flipt.io
+          product_type: https://flipt.io
+          pricing: https://flipt.io
+          audience: https://flipt.io
+          open_source: https://flipt.io
+        pages:
+          - https://flipt.io
+      - name: Unleash
+        domain: getunleash.io
+        url: https://getunleash.io
+        description: FeatureOps platform to release, experiment with and kill features, run in cloud or self-hosted.
+        product_type: feature flag platform
+        pricing: unknown
+        audience: enterprises
+        open_source: partial
+        confidence: 0.7
+        sources:
+          description: https://getunleash.io
+          product_type: https://getunleash.io
+          pricing: https://getunleash.io
+          audience: https://getunleash.io
+          open_source: https://getunleash.io
+        pages:
+          - https://getunleash.io
+          - https://getunleash.io/pricing
+          - https://getunleash.io/about
+      - name: Flagsmith
+        domain: flagsmith.com
+        url: https://flagsmith.com
+        description: Feature flag and remote config platform offered as cloud, self-hosted, private cloud or open source.
+        product_type: feature flag platform
+        pricing: freemium
+        audience: engineering teams
+        open_source: yes
+        confidence: 0.65
+        sources:
+          description: https://flagsmith.com
+          product_type: https://flagsmith.com
+          pricing: https://flagsmith.com
+          audience: https://flagsmith.com
+          open_source: https://flagsmith.com
+        pages:
+          - https://flagsmith.com
+          - https://flagsmith.com/pricing
+          - https://flagsmith.com/about-us
+  - name: Software Delivery Suites
+    description: Broader CI/CD and software delivery platforms that include feature flags as one module alongside deployment and release tooling.
+    companies:
+      - name: Harness
+        domain: harness.io
+        url: https://harness.io
+        description: Autonomous SDLC platform whose modules include a Feature Flags product alongside delivery and security tools.
+        product_type: software delivery platform
+        pricing: freemium
+        audience: software engineering teams
+        open_source: unknown
+        confidence: 0.9
+        sources:
+          description: https://harness.io
+          product_type: https://harness.io
+          pricing: https://harness.io
+          audience: https://harness.io
+          open_source: https://harness.io
+        pages:
+          - https://harness.io
+          - https://harness.io/pricing
+          - https://harness.io/company/about-us
+      - name: Octopus Deploy
+        domain: octopus.com
+        url: https://octopus.com
+        description: Software delivery platform offering deployments, progressive rollouts, and feature flags you can change without redeploying.
+        product_type: software delivery platform
+        pricing: freemium
+        audience: DevOps teams
+        open_source: unknown
+        confidence: 0.85
+        sources:
+          description: https://octopus.com
+          product_type: https://octopus.com
+          pricing: https://octopus.com
+          audience: https://octopus.com
+          open_source: https://octopus.com
+        pages:
+          - https://octopus.com
+          - https://octopus.com/pricing/calculator
+          - https://octopus.com/company/customers/casestudies/the-lottery-corporation
+  - name: Product Analytics Suites
+    description: Product analytics platforms that bundle feature flags and experimentation as add-ons to their core behavioral analytics offering.
+    companies:
+      - name: Amplitude
+        domain: amplitude.com
+        url: https://amplitude.com
+        description: Digital analytics platform that also includes feature management and feature experimentation products.
+        product_type: product analytics platform
+        pricing: unknown
+        audience: product and engineering teams
+        open_source: unknown
+        confidence: 0.9
+        sources:
+          description: https://amplitude.com
+          product_type: https://amplitude.com
+          pricing: https://amplitude.com/pricing?siteLocation=nav
+          audience: https://amplitude.com
+          open_source: https://amplitude.com
+        pages:
+          - https://amplitude.com
+          - https://amplitude.com/pricing?siteLocation=nav
+          - https://amplitude.com/company
+      - name: PostHog
+        domain: posthog.com
+        url: https://posthog.com
+        description: All-in-one product platform covering analytics, replays, errors, experiments and feature flags.
+        product_type: product analytics platform
+        pricing: freemium
+        audience: product engineers
+        open_source: unknown
+        confidence: 0.9
+        sources:
+          description: https://posthog.com
+          product_type: https://posthog.com
+          pricing: https://posthog.com/pricing
+          audience: https://posthog.com/about
+          open_source: https://posthog.com
+        pages:
+          - https://posthog.com
+          - https://posthog.com/pricing
+          - https://posthog.com/about

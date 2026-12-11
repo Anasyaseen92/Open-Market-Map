@@ -27,3 +27,5 @@ jobs:
       # Tests run against the built-in fake web client and model: no keys or network needed.
       - run: npm test
       - run: npm run build
+      # The public website (deployed by Vercel): landing page plus example maps, drawn with no API calls.
+      - run: npm run site

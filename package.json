@@ -34,7 +34,8 @@
     "ui:fake": "tsx src/cli.ts ui --fake --out .demo-maps",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "ci": "npm run typecheck && npm test"
+    "ci": "npm run typecheck && npm test",
+    "site": "node scripts/build-site.mjs"
   },
   "keywords": [
     "market-map",

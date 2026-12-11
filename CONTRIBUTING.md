@@ -65,6 +65,8 @@ src/
   fake/             demo data and the offline web client
 ui/                 the web UI: plain HTML, CSS and JavaScript, no build step
 templates/          rebuild.mjs, the stand-alone pipeline script written next to each map
+site/               the public website: landing page and example maps (map.yaml only)
+scripts/            build-site.mjs, which builds site/ into public/ for Vercel
 tests/              Vitest tests, all running against the fake web client and model
 ```
 
@@ -78,6 +80,10 @@ These are what make the maps trustworthy. Please keep them in any change.
 4. **Shared outputs keep the "Powered by Olostep" credit:** posts, share pages, cards, embeds and reports.
 5. **The server only listens on `127.0.0.1`.** Your maps and keys stay on your machine.
 6. **The UI has no build step.** It's plain JavaScript in `ui/app.js`, so keep it dependency-free.
+
+### The website
+
+The public site is built from `site/` with `npm run build && npm run site`, which writes `public/`. Each example in `site/examples/<name>/` is only a `map.yaml`; the poster, CSV and interactive page are drawn from it during the build, with no API calls. To add an example, copy a map's `map.yaml` into a new folder there.
 
 ## Making a change
 
