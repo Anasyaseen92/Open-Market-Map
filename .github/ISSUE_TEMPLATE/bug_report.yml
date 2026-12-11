@@ -1,0 +1,56 @@
+name: Bug report
+description: Something doesn't work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please **don't paste API keys** or private company research here.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: If you can, reproduce it in demo mode (`npm run ui:fake` or `--fake`) so anyone can try it.
+      placeholder: |
+        1. Run `npm run ui:fake`
+        2. Click "Check company" and enter acme.com
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where?
+      options:
+        - Web UI
+        - Command line
+        - Both
+        - Used as a library
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Demo mode or real data?
+      options:
+        - Demo mode (--fake)
+        - Real data (Olostep and model keys)
+        - Both
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "e.g. Node 24.1, Windows 11, Chrome 140"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error output or screenshots
+      description: Check that no API key is visible first.
+      render: text

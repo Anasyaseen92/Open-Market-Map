@@ -1,0 +1,9 @@
+# Copy to open-market-map.config.yaml. Command-line flags override these.
+max: 100              # companies on the map (5-150)
+queries: 12           # discovery searches (1-20)
+categories: auto      # or a fixed list: [Scraping APIs, Browser infrastructure, No-code scrapers]
+# region: US          # two-letter country code
+theme: light          # light | dark
+keyPages: true        # also read pricing/about pages (one Olostep Map call per company)
+outDir: maps
+model: claude-haiku-5-5

@@ -1,0 +1,27 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+
+# Your maps, checks and page cache (they can hold private research)
+maps/
+.demo-maps/
+
+# Secrets: never commit API keys
+.env
+.env.*
+
+# Logs
+*.log
+npm-debug.log*
+
+# Screenshots and scratch files dropped in the project root
+/*.png
+/*.jpg
+
+# Editor and OS files
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

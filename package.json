@@ -1,0 +1,65 @@
+{
+  "name": "open-market-map",
+  "version": "0.1.0",
+  "description": "Turn one phrase into a sourced market map, or check your company against its competitors. Built from the live web with Olostep.",
+  "author": "Anas Yasin (https://github.com/Anasyaseen92)",
+  "homepage": "https://github.com/Anasyaseen92/Open-Market-Map#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Anasyaseen92/Open-Market-Map.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Anasyaseen92/Open-Market-Map/issues"
+  },
+  "type": "module",
+  "bin": {
+    "open-market-map": "dist/cli.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "ui",
+    "templates",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx src/cli.ts",
+    "ui": "tsx src/cli.ts ui",
+    "ui:fake": "tsx src/cli.ts ui --fake --out .demo-maps",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "ci": "npm run typecheck && npm test"
+  },
+  "keywords": [
+    "market-map",
+    "market-research",
+    "competitive-analysis",
+    "competitor-analysis",
+    "landscape",
+    "olostep",
+    "web-scraping",
+    "ai",
+    "cli",
+    "typescript"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "commander": "^15.1.0",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
