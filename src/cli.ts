@@ -63,6 +63,9 @@ function generateFlags(opts: Record<string, unknown>): Partial<ConfigInput> {
   };
 }
 
+/** Demo mode counts simulated credits; say plainly that none were really spent. */
+const credits = (n: number, fake?: boolean) => (fake ? "no real Olostep credits (demo mode)" : `${n} Olostep credits`);
+
 const program = new Command();
 program
   .name("open-market-map")
@@ -97,7 +100,7 @@ withGenerateOptions(
     res.files,
     res.warnings,
     `${res.map.categories.reduce((n, c) => n + c.companies.length, 0)} companies · ${res.map.categories.length} categories · ` +
-      `${(r.timingsMs.total / 1000).toFixed(1)}s · ${r.olostep.credits} Olostep credits · ${r.llm.inputTokens + r.llm.outputTokens} LLM tokens`,
+      `${(r.timingsMs.total / 1000).toFixed(1)}s · ${credits(r.olostep.credits, cfg.fake)} · ${r.llm.inputTokens + r.llm.outputTokens} LLM tokens`,
   );
   console.log(`\nEdit categories in map.yaml, then: open-market-map render ${path.relative(process.cwd(), path.join(res.dir, "map.yaml"))}`);
 });
@@ -173,7 +176,7 @@ program
     if (r.standouts.length) console.log(`\nWhat stands out:\n${r.standouts.map((s) => `  - ${s}`).join("\n")}`);
     console.log(`\nCard:   ${rel(files[1])}\nResult: ${rel(files[0])}`);
     console.log(`\n--- Post on X ---\n${r.posts.x}\n\n--- Post on LinkedIn ---\n${r.posts.linkedin}`);
-    console.log(`\nUsed ${r.cost.olostepCredits} Olostep credits (${r.cost.pagesRead} pages read).`);
+    console.log(`\nUsed ${credits(r.cost.olostepCredits, cfg.fake)} (${r.cost.pagesRead} pages read).`);
   });
 
 program
@@ -204,7 +207,7 @@ program
     list("Where you are behind:", r.behind.filter((g) => !g.ai));
     console.log(`\nWhat to improve first:\n${r.improvements.map((i, n) => `  ${n + 1}. ${i.title} (impact ${i.impact}, effort ${i.effort})`).join("\n")}`);
     if (r.leads.length) console.log(`\nWhere you lead:\n${r.leads.map((l) => `  - ${l.capability}`).join("\n")}`);
-    console.log(`\nReport: ${path.relative(process.cwd(), md)}\nUsed ${r.cost.olostepCredits} Olostep credits, ${r.cost.pagesRead} pages read. Powered by Olostep.`);
+    console.log(`\nReport: ${path.relative(process.cwd(), md)}\nUsed ${credits(r.cost.olostepCredits, cfg.fake)}, ${r.cost.pagesRead} pages read. Powered by Olostep.`);
   });
 
 program

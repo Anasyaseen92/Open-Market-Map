@@ -83,6 +83,8 @@ img { max-width: 100%; height: auto; display: block; }
 .hero .cta { justify-content: center; }
 .proof { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 28px; margin: 34px 0 0; padding: 0; list-style: none; font-size: 14px; color: var(--text-2); }
 .proof b { color: var(--text); font-weight: 650; }
+.proof li + li::before { content: ""; display: inline-block; vertical-align: middle; width: 4px; height: 4px; margin: -2px 24px 0 0; border-radius: 50%; background: var(--border-strong); }
+@media (max-width: 640px) { .proof { flex-direction: column; align-items: center; gap: 6px; } .proof li + li::before { display: none; } }
 .hero-shot { display: block; margin: 56px auto 0; max-width: 1040px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border-strong); background: var(--surface); box-shadow: var(--shadow-lg); transform: perspective(1600px) rotateX(4deg); transform-origin: top; transition: transform 0.4s ease; }
 .hero-shot:hover { transform: none; }
 .shot-bar { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-bottom: 1px solid var(--border); background: var(--alt); font-size: 12.5px; color: var(--text-3); }
