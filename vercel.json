@@ -1,12 +1,5 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm run build && npm run site",
   "outputDirectory": "public",
-  "cleanUrls": true,
-  "headers": [
-    {
-      "source": "/examples/(.*)\.csv",
-      "headers": [{ "key": "Content-Type", "value": "text/csv; charset=utf-8" }]
-    }
-  ]
+  "cleanUrls": true
 }
