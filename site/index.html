@@ -155,12 +155,15 @@
           <div class="term-bar" aria-hidden="true"><i></i><i></i><i></i></div>
           <pre><code><span class="c"># get the code</span>
 git clone https://github.com/Anasyaseen92/Open-Market-Map.git
-cd Open-Market-Map && npm install
+cd Open-Market-Map
+npm install
 
 <span class="c"># try it with demo data, no keys</span>
 npm run ui:fake
+<span class="c"># then open http://127.0.0.1:4317</span>
 
 <span class="c"># real data: free key from olostep.com</span>
+<span class="c"># (PowerShell: $env:OLOSTEP_API_KEY="...")</span>
 export OLOSTEP_API_KEY=...
 export ANTHROPIC_API_KEY=...
 npm run ui</code></pre>
