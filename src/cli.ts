@@ -214,11 +214,12 @@ program
   .command("ui")
   .option("-p, --port <port>", "port", int, 4317)
   .option("-o, --out <dir>", "maps folder", "maps")
+  .option("--host <host>", "address to listen on (use 0.0.0.0 inside a container)", "127.0.0.1")
   .option("--fake", "use built-in fake data (no API keys)")
   .option("--open", "open the browser")
   .description("start the local web UI")
-  .action(async (opts: { port: number; out: string; fake?: boolean; open?: boolean }) => {
-    const { url } = await startServer({ port: opts.port, outDir: opts.out, fake: !!opts.fake });
+  .action(async (opts: { port: number; host: string; out: string; fake?: boolean; open?: boolean }) => {
+    const { url } = await startServer({ port: opts.port, host: opts.host, outDir: opts.out, fake: !!opts.fake });
     console.log(`Open Market Map UI running at ${url}${opts.fake ? " (fake mode)" : ""}\nMaps folder: ${path.resolve(opts.out)}\nPress Ctrl+C to stop.`);
     if (opts.open) {
       const { exec } = await import("node:child_process");

@@ -44,7 +44,7 @@ You can also put the same two lines (without `export`) in a file named `.env` in
 - **Accuracy evaluation:** a small hand-checked set of maps, and a script that scores a map against it.
 - **More demo data:** extra made-up markets in `src/fake/data.ts`, so demo mode looks good for more searches.
 - **Dark mode for the web UI:** the poster has a dark theme already, but the UI doesn't.
-- **Packaging:** publish to npm, or add a Dockerfile.
+- **Packaging:** publish to npm.
 
 ## How the code is organised
 
