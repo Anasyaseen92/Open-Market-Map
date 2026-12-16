@@ -885,3 +885,25 @@ describe("check my company", () => {
     }
   }, 60_000);
 });
+
+describe("fake demo data", () => {
+  it("covers the markets the demo asked for", async () => {
+    const { fakeCompanies } = await import("../src/fake/data.js");
+    const themes = new Set(fakeCompanies("data tools").map((c) => c.theme));
+    expect(themes).toContain("Vector databases");
+    expect(themes).toContain("AI voice agents");
+    expect(themes).toContain("Headless ecommerce");
+  });
+
+  it("keeps every demo company complete and unique", async () => {
+    const { fakeCompanies } = await import("../src/fake/data.js");
+    const list = fakeCompanies("data tools");
+    expect(new Set(list.map((c) => c.name)).size).toBe(list.length);
+    for (const c of list) {
+      expect(c.name.length).toBeGreaterThan(0);
+      expect(c.tagline.length).toBeGreaterThan(0);
+      expect(c.pricing.length).toBeGreaterThan(0);
+      expect(c.audience.length).toBeGreaterThan(0);
+    }
+  });
+});
