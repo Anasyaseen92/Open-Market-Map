@@ -6,6 +6,7 @@
   <meta name="color-scheme" content="light" />
   <title>Open Market Map</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111316'/%3E%3Crect x='7' y='7' width='8' height='8' rx='1.5' fill='white'/%3E%3Crect x='17' y='7' width='8' height='8' rx='1.5' fill='white' opacity='.7'/%3E%3Crect x='7' y='17' width='8' height='8' rx='1.5' fill='white' opacity='.7'/%3E%3Crect x='17' y='17' width='8' height='8' rx='1.5' fill='white' opacity='.45'/%3E%3C/svg%3E" />
+  <link rel="preload" href="/ui/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/ui/style.css" />
 </head>
 <body>
@@ -33,8 +34,7 @@
   <main id="main" class="main" tabindex="-1">
       <!-- ================= Home / new map ================= -->
       <section id="homeView" class="view">
-        <div class="demo-banner hidden" id="demoBanner">Demo mode: maps use made-up companies and make no API calls.</div>
-        <div class="demo-banner hidden" id="hostedBanner">Live runs are not switched on yet. You can explore, edit and download the example maps.</div>
+        <div class="top-banner hidden" id="hostedBanner">Live runs are not switched on yet. You can explore, edit and download the example maps.</div>
         <div class="page page-wide home">
           <div class="hero">
               <header class="home-head">
@@ -235,6 +235,11 @@
       <!-- ================= Map ================= -->
       <section id="mapView" class="view hidden">
         <div class="page page-wide">
+          <div class="map-loading" role="status" aria-label="Loading map">
+            <div class="skeleton sk-title"></div>
+            <div class="skeleton sk-line"></div>
+            <div class="sk-board"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+          </div>
           <header class="map-header">
             <nav class="crumbs" aria-label="Breadcrumb"><a href="#/maps">My maps</a><span aria-hidden="true">/</span><span id="crumbTitle"></span></nav>
             <div class="map-title-row">

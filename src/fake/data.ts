@@ -62,7 +62,7 @@ export function inventFakeCompany(domain: string): FakeCompany {
     theme: t.theme,
     tagline: t.tagline("your market"),
     pricing: os ? "open-source" : PRICING[h % PRICING.length],
-    audience: AUDIENCE[(h >> 3) % AUDIENCE.length],
+    audience: AUDIENCE[(h >>> 3) % AUDIENCE.length],
     openSource: os,
   };
 }

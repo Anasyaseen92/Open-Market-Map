@@ -340,7 +340,7 @@ function renderSidebar() {
   $("#mapList").innerHTML = maps.length
     ? maps.map(mapCard).join("")
     : `<div class="empty empty-wide"><strong>${state.maps.length ? "No maps match your search" : "No maps yet"}</strong>${
-        state.maps.length ? "" : '<a class="btn btn-primary" href="#/">Create your first map</a>'
+        state.maps.length ? "Try another word, or clear the search." : 'Type a market and its companies are sorted into a map for you.<a class="btn btn-primary" href="#/">Create your first map</a>'
       }</div>`;
 }
 function showMaps() {
@@ -354,8 +354,6 @@ $("#mapSearch").addEventListener("input", renderSidebar);
 function renderEnv() {
   const info = state.info;
   if (!info) return;
-  // Only demo mode needs a visible notice; live use needs no badge.
-  $("#demoBanner").classList.toggle("hidden", !info.fake);
   const h = info.hosted;
   $("#hostedBanner").classList.toggle("hidden", !h || h.live);
   if (!h) return;
@@ -465,7 +463,7 @@ async function renderShowcase(latest) {
     ? `${plural(latest.companies, "company", "companies")} in ${plural(latest.categories, "category", "categories")}, updated ${fmtAgo(latest.updatedAt)}`
     : "This is what you get. Yours will have a source for every fact.";
   if (latest) link.href = `#/map/${latest.slug}`;
-  const board = map ? `<div class="board">${boardHtml(map.categories, { interactive: false })}</div>` : `<div class="empty">Could not read this map.</div>`;
+  const board = map ? `<div class="board">${boardHtml(map.categories, { interactive: false })}</div>` : `<div class="empty"><strong>Could not read this map</strong>Its file may be damaged. Your other maps are not affected.<a class="btn" href="#/maps">See all maps</a></div>`;
   $("#previewBody").innerHTML = latest ? `<a class="showcase-link" href="#/map/${latest.slug}" aria-label="Open the ${esc(latest.query || latest.title)} map">${board}</a>` : board;
 }
 
@@ -533,7 +531,7 @@ function formValues() {
 function renderEstimate() {
   const v = formValues();
   if (state.info?.fake) {
-    $("#estimate").innerHTML = `<span>Demo data: no credits used.</span>`;
+    $("#estimate").innerHTML = ""; // demo data spends nothing; About names the mode
     return;
   }
   const { credits, secs } = estimate(v);
@@ -693,7 +691,7 @@ function followJob(job) {
 const sentence = (s) => (s ? s[0].toUpperCase() + s.slice(1) : "");
 function setJobProgress(p) {
   const pct = Math.round(p * 100);
-  $("#jobBar > div").style.width = `${pct}%`;
+  $("#jobBar > div").style.transform = `scaleX(${p})`;
   $("#jobBar").setAttribute("aria-valuenow", String(pct));
   $("#jobPct").textContent = `${pct}%`;
 }
@@ -765,15 +763,22 @@ $("#jobRetry").addEventListener("click", () => {
 async function openMap(slug, tab) {
   if (state.slug !== slug || !state.data) {
     if (state.slug !== slug) {
-      $("#poster").innerHTML = '<div class="skeleton"></div>';
+      $("#poster").innerHTML = '<div class="skeleton sk-poster"></div>';
       state.tab = "map";
       board.find = "";
       board.pill = null;
       $("#boardFind").value = "";
     }
+    // The skeleton shows at once, so a slow connection never looks like a dead click.
+    showView("mapView");
+    $("#mapView").classList.add("loading");
+    const left = () => parseHash(location.hash).slug !== slug;
     try {
-      state.data = await api(`/api/maps/${slug}`);
+      const data = await api(`/api/maps/${slug}`);
+      if (left()) return;
+      state.data = data;
     } catch (err) {
+      if (left()) return;
       toast(err.status === 404 ? "That map no longer exists." : err.message, { error: true });
       go("#/");
       return;
@@ -785,6 +790,7 @@ async function openMap(slug, tab) {
     $("#addForm").classList.add("hidden");
     resetDraft();
   }
+  $("#mapView").classList.remove("loading");
   showView("mapView");
   if (tab === "run") tab = "build"; // run details moved into "How it was built"
   switchTab(tab && $(`[data-panel="${tab}"]`) ? tab : state.tab);
@@ -824,7 +830,6 @@ function renderHeader() {
   ];
   if (m.refreshed_at) parts.push(`<span>Refreshed ${fmtDate(m.refreshed_at)}</span>`);
   if (low) parts.push(`<button type="button" class="badge badge-warn badge-btn" data-review>${plural(low, "placement")} to review</button>`);
-  if (state.data.run?.fake) parts.push(`<span class="badge badge-warn">Demo data</span>`);
   $("#mapMeta").innerHTML = parts.join("");
   $("#dlMenu").innerHTML = FILES.map(
     ([f, label, kind]) => `<a role="menuitem" href="/api/maps/${state.slug}/${f}?download">${label}<span class="menu-sub">${kind}</span></a>`,
@@ -935,7 +940,7 @@ function renderBoard() {
   const match = boardMatch();
   $("#board").innerHTML = state.draft.categories.length
     ? boardHtml(state.draft.categories, { match })
-    : `<div class="empty"><strong>No categories yet</strong>Add one in the Categories tab.</div>`;
+    : `<div class="empty"><strong>No categories yet</strong>Companies are grouped by category, so add one first.<a class="btn" href="#/map/${encodeURIComponent(state.slug)}/categories">Add a category</a></div>`;
   $("#boardPills").innerHTML = PILLS.map((p) => {
     const n = all.filter(({ co }) => p.test(co)).length;
     return n ? `<button type="button" class="pill" data-pill="${p.key}" aria-pressed="${board.pill === p.key}">${p.label}<span class="num">${nf.format(n)}</span></button>` : "";
@@ -1489,7 +1494,6 @@ function renderRun() {
     ["Batches", r.olostep?.batches ?? []],
   ];
   $("#runInfo").innerHTML = `
-    ${r.fake ? '<p style="margin-bottom:12px"><span class="badge badge-warn">Demo data run: no API calls were made</span></p>' : ""}
     <div class="two-col">
       <section class="panel">
         <div class="panel-head"><h2>Time by step</h2><span class="hint">${fmtDuration(total)} total</span></div>
@@ -1896,7 +1900,7 @@ $("#demoMatrix").innerHTML = [
 /** Calibrated on live checks: 8 competitors took about 90 to 120 credits and about 1.5 minutes. */
 function renderCheckEstimate() {
   if (state.info?.fake) {
-    $("#checkEstimate").innerHTML = `<span>Demo data: no credits used.</span>`;
+    $("#checkEstimate").innerHTML = "";
     return;
   }
   const n = Number($("#checkCount").value);
@@ -1972,7 +1976,7 @@ const srcA = (href, label) =>
 async function openCheck(domain) {
   state.slug = null;
   showView("checkView");
-  $("#checkBody").innerHTML = '<div class="skeleton check-skeleton"></div>';
+  $("#checkBody").innerHTML = `<div class="skeleton sk-title"></div><div class="skeleton sk-line"></div><div class="kpis">${'<div class="kpi panel"><div class="skeleton sk-line"></div></div>'.repeat(4)}</div><div class="gap-list">${'<div class="skeleton sk-block"></div>'.repeat(4)}</div>`;
   let r;
   try {
     r = await api(`/api/checks/${encodeURIComponent(domain)}`);
@@ -2272,7 +2276,7 @@ function drawFit() {
         <span class="hint" id="fitCount"></span>
         <span class="spacer"></span>
         <button class="btn btn-sm" type="button" id="fitCopy" data-icon="copy">Copy</button>
-        <a class="btn btn-primary btn-sm" id="fitPostBtn" href="#" target="_blank" rel="noopener" data-icon="external">Post on X</a>
+        <a class="btn btn-sm" id="fitPostBtn" href="#" target="_blank" rel="noopener" data-icon="external">Post on X</a>
       </div>
       <p class="hint">Every post includes “Powered by Olostep”. Download the card above to attach it as the image.</p>
     </div>

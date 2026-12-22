@@ -42,40 +42,63 @@ for (const slug of slugs) {
       if (fs.existsSync(path.join(work, f))) fs.copyFileSync(path.join(work, f), path.join(dest, f));
     }
     const companies = map.categories.reduce((n, c) => n + c.companies.length, 0);
-    examples.push({ slug, title: map.query, companies, categories: map.categories.length, top: map.categories.slice(0, 3).map((c) => c.name) });
+    examples.push({ slug, title: map.query, companies, categories: map.categories.length, map });
     console.log(`example: ${slug} (${companies} companies, ${map.categories.length} categories)`);
   } finally {
     fs.rmSync(work, { recursive: true, force: true });
   }
 }
 
-// 2. The landing page, with the example cards filled in.
+// 2. The landing page, with the example cards, a piece of a real map and one real company filled in.
+// The same category colours as the app.
+const HUES = ["#2f5bd8", "#c2410c", "#0f7b4f", "#8b2fb8", "#0b7285", "#be185d", "#8a6100", "#5b4be0", "#4d6b1a", "#a8322a", "#1d6a96", "#74508f"];
 const cards = examples
   .map(
-    (e) => `<article class="ex-card">
-          <a class="ex-thumb" href="/examples/${e.slug}/" aria-label="Open the ${esc(e.title)} map"><img src="/examples/${e.slug}/map.png" alt="Market map of ${esc(e.title)}: ${e.companies} companies in ${e.categories} categories" loading="lazy" width="1600" height="900" /></a>
-          <div class="ex-body">
-            <h3>${esc(e.title)}</h3>
-            <p class="ex-meta">${nf.format(e.companies)} companies · ${e.categories} categories</p>
-            <p class="ex-cats">${e.top.map(esc).join(" · ")}${e.categories > 3 ? " · …" : ""}</p>
-            <div class="ex-links">
-              <a class="btn btn-primary btn-sm" href="/examples/${e.slug}/">Open interactive map</a>
-              <a class="btn btn-sm" href="/examples/${e.slug}/companies.csv" download>CSV</a>
-              <a class="btn btn-sm" href="/examples/${e.slug}/map.png" target="_blank" rel="noopener">Poster</a>
-            </div>
-          </div>
-        </article>`,
+    (e) => `<a class="ex-card" href="/#/map/${e.slug}">
+          <span class="mini" aria-hidden="true">${e.map.categories
+            .map((c, i) => `<span style="--hue:${HUES[i % HUES.length]};--n:${Math.max(c.companies.length, 2)}"><b>${esc(c.name)}</b><span>${"<i></i>".repeat(c.companies.length)}</span></span>`)
+            .join("")}</span>
+          <h3>${esc(e.title)}</h3>
+          <p>${nf.format(e.companies)} companies in ${e.categories} categories</p>
+        </a>`,
   )
   .join("\n        ");
 const total = examples.reduce((n, e) => n + e.companies, 0);
-const hero = examples.length ? `/examples/${examples.find((e) => e.slug === "vector-databases")?.slug ?? examples[0].slug}/map.png` : "";
+const hero = examples.find((e) => e.slug === "vector-databases") ?? examples[0];
+
+const initials = (n) => n.replace(/[^\p{L}\p{N} ]/gu, "").slice(0, 2).toUpperCase();
+const shown = (hero?.map.categories ?? []).slice(0, 4);
+const board = shown
+  .map((c, i) => {
+    const tiles = c.companies.slice(0, 9).map((co) => `<span class="tile"><b aria-hidden="true">${esc(initials(co.name))}</b><span>${esc(co.name)}</span></span>`);
+    return `<span class="block" style="--hue:${HUES[i % HUES.length]};--n:${Math.max(4, c.companies.length)}"><span class="block-head"><span>${esc(c.name)}</span><span>${c.companies.length}</span></span><span class="tiles">${tiles.join("")}</span></span>`;
+  })
+  .join("");
+
+/** One company with every fact stated, as it appears in the map. */
+function factCard() {
+  const known = (f) => f.value && !/^(unknown|not stated)$/i.test(f.value);
+  for (const [i, cat] of shown.entries()) {
+    const co = cat.companies.find((c) => known(c.pricing) && known(c.audience) && known(c.description) && new Set([c.pricing.source, c.description.source]).size > 1);
+    if (!co) continue;
+    const row = (k, f) => `<div><dt>${k}</dt><dd>${esc(f.value[0].toUpperCase() + f.value.slice(1))}<a href="${esc(f.source)}" target="_blank" rel="noopener nofollow">${esc(f.source.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""))}</a></dd></div>`;
+    return `<figure class="card" style="--hue:${HUES[i % HUES.length]}">
+          <div class="fact-head"><b aria-hidden="true">${esc(initials(co.name))}</b><div><h3>${esc(co.name)}</h3><span>${esc(cat.name)}</span></div></div>
+          <dl class="facts">${row("What it does", co.description)}${row("Pricing", co.pricing)}${row("Audience", co.audience)}</dl>
+          <figcaption>From the real ${esc(hero.title.toLowerCase())} map</figcaption>
+        </figure>`;
+  }
+  return "";
+}
 
 let html = fs.readFileSync(path.join(SITE, "index.html"), "utf8");
 html = html
   .replace("<!-- EXAMPLES -->", cards || '<p class="muted">Example maps appear here once site/examples has a map.yaml.</p>')
   .replaceAll("{{EXAMPLE_COMPANIES}}", nf.format(total))
   .replaceAll("{{EXAMPLE_COUNT}}", String(examples.length))
-  .replaceAll("{{HERO_IMAGE}}", hero)
+  .replace("{{HERO_FACTS}}", hero ? `${hero.companies} companies in ${hero.categories} categories` : "")
+  .replace("{{HERO_BOARD}}", () => `<span class="board">${board}</span>`)
+  .replace("{{FACT_CARD}}", factCard)
   .replaceAll("{{SITE_URL}}", siteUrl);
 if (!hero) html = html.replace(/<!-- HERO_SHOT -->[\s\S]*?<!-- \/HERO_SHOT -->/, "");
 fs.writeFileSync(path.join(OUT, "welcome.html"), html);

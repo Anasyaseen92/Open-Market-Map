@@ -228,6 +228,6 @@ Accuracy hasn't been measured yet. Help is welcome: a small set of hand-checked 
 
 ## License
 
-[MIT](LICENSE) © 2026 Anas Yasin and Open Market Map contributors.
+[MIT](LICENSE) © 2026 Anas Yasin and Open Market Map contributors. The Geist fonts in `ui/fonts` are under the [SIL Open Font License](ui/fonts/LICENSE.txt).
 
 Web search and page reading by [Olostep](https://www.olostep.com/?utm_source=open-market-map&utm_medium=readme).
