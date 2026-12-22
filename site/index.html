@@ -13,6 +13,7 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="preload" href="/ui/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/site.css" />
+  <link rel="stylesheet" href="/ui/atlas.css" />
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -30,24 +31,26 @@
     </div>
   </header>
 
+  <canvas class="backdrop" id="backdrop" aria-hidden="true"></canvas>
   <main id="main">
     <section class="hero">
-      <div class="wrap">
-        <h1>See who's in your market, with a source for every fact</h1>
-        <p class="lede">For founders, marketers and analysts. Type a market. Get its companies sorted into categories, with pricing and audience read from each company's own site.</p>
-        <div class="cta">
-          <a class="btn btn-primary btn-lg" href="/">Map a market</a>
-          <a class="more" href="#examples">See real examples</a>
+      <div class="wrap hero-in">
+        <div class="hero-copy">
+          <h1>See who's in your market, with a source for every fact</h1>
+          <p class="lede">For founders, marketers and analysts. Type a market. Get its companies sorted into categories, with pricing and audience read from each company's own site.</p>
+          <div class="cta">
+            <a class="btn btn-primary btn-lg" href="/">Map a market</a>
+          </div>
         </div>
+        <!-- HERO_SHOT -->
+        <div class="hero-map">
+          <div class="atlas-bar"><div class="atlas-tabs" id="tabs">{{ATLAS_TABS}}</div><button class="atlas-pause" type="button" id="pause" hidden aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="pause" d="M4 3h3v10H4zM9 3h3v10H9z"/><path class="play" d="M5 3l8 5-8 5z"/></svg></button></div>
+          <a class="atlas-link" id="plate" href="/#/map/vector-databases" aria-label="Open this map in the app"><span class="atlas" id="atlas" aria-hidden="true"></span></a>
+          <p class="atlas-note"><span id="facts"></span></p>
+          <script type="application/json" id="atlasData">{{ATLAS_DATA}}</script>
+        </div>
+        <!-- /HERO_SHOT -->
       </div>
-      <!-- HERO_SHOT -->
-      <div class="wrap">
-        <a class="shot" href="/#/map/vector-databases" aria-label="Open the vector databases map in the app">
-          <span class="shot-head"><b>Vector databases</b><span>{{HERO_FACTS}}</span></span>
-          {{HERO_BOARD}}
-        </a>
-      </div>
-      <!-- /HERO_SHOT -->
     </section>
 
     <section class="sec">
@@ -144,10 +147,40 @@ npm run ui:fake</code></pre><button class="btn btn-sm" type="button" data-copy>C
         <a href="https://github.com/Anasyaseen92/Open-Market-Map" target="_blank" rel="noopener">GitHub</a>
         <a href="https://github.com/Anasyaseen92/Open-Market-Map/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contribute</a>
         <a href="https://www.olostep.com/?utm_source=open-market-map&amp;utm_medium=website" target="_blank" rel="noopener">Powered by Olostep</a>
+        <button type="button" class="motion-btn" id="motionBtn">Pause background</button>
       </nav>
     </div>
   </footer>
 
+  <script type="module">
+    import { createAtlas } from "/ui/atlas.js";
+    import { createBackdrop } from "/ui/backdrop.js";
+    import { arrive, grow } from "/ui/motion.js";
+    const $ = (id) => document.getElementById(id);
+    createBackdrop($("backdrop"), $("motionBtn"));
+    arrive(document.querySelectorAll(".hero-copy > *"));
+    grow(document.querySelectorAll(".share-bar i"));
+    if ($("atlas")) {
+      const maps = JSON.parse($("atlasData").textContent);
+      const atlas = createAtlas($("atlas"), {
+        count: maps.length,
+        load: (i) => maps[i].categories,
+        onShow: (i) => {
+          [...$("tabs").children].forEach((b, n) => b.setAttribute("aria-pressed", String(n === i)));
+          $("facts").textContent = `${maps[i].companies} companies in ${maps[i].categories.length} categories`;
+          $("plate").href = `/#/map/${maps[i].slug}`;
+          $("plate").setAttribute("aria-label", `Open the ${maps[i].title} map in the app`);
+        },
+        onPlaying: (on) => {
+          if (on) $("pause").hidden = false;
+          $("pause").classList.toggle("paused", !on);
+          $("pause").setAttribute("aria-label", on ? "Pause" : "Play");
+        },
+      });
+      $("tabs").addEventListener("click", (e) => e.target.dataset.i && atlas.show(Number(e.target.dataset.i)));
+      $("pause").addEventListener("click", () => atlas.toggle());
+    }
+  </script>
   <script>
     document.querySelector("[data-copy]")?.addEventListener("click", async (e) => {
       try {

@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light" />
   <title>Open Market Map</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111316'/%3E%3Crect x='7' y='7' width='8' height='8' rx='1.5' fill='white'/%3E%3Crect x='17' y='7' width='8' height='8' rx='1.5' fill='white' opacity='.7'/%3E%3Crect x='7' y='17' width='8' height='8' rx='1.5' fill='white' opacity='.7'/%3E%3Crect x='17' y='17' width='8' height='8' rx='1.5' fill='white' opacity='.45'/%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f7a52'/%3E%3Crect x='7' y='7' width='8' height='8' rx='1.5' fill='white'/%3E%3Crect x='17' y='7' width='8' height='8' rx='1.5' fill='white' opacity='.7'/%3E%3Crect x='7' y='17' width='8' height='8' rx='1.5' fill='white' opacity='.7'/%3E%3Crect x='17' y='17' width='8' height='8' rx='1.5' fill='white' opacity='.45'/%3E%3C/svg%3E" />
   <link rel="preload" href="/ui/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/ui/style.css" />
+  <link rel="stylesheet" href="/ui/atlas.css" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -31,9 +32,10 @@
     </div>
   </header>
 
+  <canvas class="backdrop" id="backdrop" aria-hidden="true"></canvas>
   <main id="main" class="main" tabindex="-1">
       <!-- ================= Home / new map ================= -->
-      <section id="homeView" class="view">
+      <section id="homeView" class="view booting hidden">
         <div class="top-banner hidden" id="hostedBanner">Live runs are not switched on yet. You can explore, edit and download the example maps.</div>
         <div class="page page-wide home">
           <div class="hero">
@@ -47,7 +49,7 @@
                   <label for="query" class="sr-only">Market</label>
                   <div class="ask">
                     <span class="ask-icon" data-icon="search" aria-hidden="true"></span>
-                    <input id="query" name="query" placeholder="Type a market, e.g. AI web scraping" required minlength="2" maxlength="120" aria-describedby="queryError" />
+                    <input id="query" name="query" placeholder="Type a market" required minlength="2" maxlength="120" aria-describedby="queryError" />
                     <button type="submit" class="btn btn-primary" id="genBtn">Generate map</button>
                   </div>
                   <p class="field-error hidden" id="queryError">Enter a market of at least 2 characters.</p>
@@ -56,29 +58,28 @@
                     <button type="button" class="link-chip" data-example="AI web scraping">AI web scraping</button>
                     <button type="button" class="link-chip" data-example="Vector databases">Vector databases</button>
                     <button type="button" class="link-chip" data-example="AI voice agents">AI voice agents</button>
-                    <button type="button" class="link-chip" data-example="Headless ecommerce">Headless ecommerce</button>
                   </div>
                 </div>
-                <div class="composer-row">
-                  <div class="field field-inline">
-                    <span id="depthLabel">Search depth</span>
-                    <div class="segmented" role="radiogroup" aria-labelledby="depthLabel">
-                      <label><input type="radio" name="depth" value="6" /><span>Quick</span></label>
-                      <label><input type="radio" name="depth" value="12" checked /><span>Standard</span></label>
-                      <label><input type="radio" name="depth" value="20" /><span>Thorough</span></label>
-                    </div>
-                  </div>
-                  <div class="field field-inline">
-                    <label for="max">Companies</label>
-                    <select id="max" name="max" class="input">
-                      <option>10</option><option>25</option><option>40</option><option selected>60</option><option>80</option><option>100</option><option>150</option>
-                    </select>
-                  </div>
-                  <button type="button" class="options-toggle" id="optionsBtn" aria-expanded="false" aria-controls="advanced"><span data-icon="chevron" aria-hidden="true"></span>More options</button>
+                <div class="composer-foot">
+                  <button type="button" class="options-toggle" id="optionsBtn" aria-expanded="false" aria-controls="advanced">Options<span data-icon="chevron" aria-hidden="true"></span></button>
                   <span class="estimate" id="estimate"></span>
                 </div>
-                <section class="options hidden" id="advanced" aria-label="More options">
+                <section class="options hidden" id="advanced" aria-label="Options">
                   <div class="options-grid">
+                    <div class="field">
+                      <span id="depthLabel">Search depth</span>
+                      <div class="segmented" role="radiogroup" aria-labelledby="depthLabel">
+                        <label><input type="radio" name="depth" value="6" /><span>Quick</span></label>
+                        <label><input type="radio" name="depth" value="12" checked /><span>Standard</span></label>
+                        <label><input type="radio" name="depth" value="20" /><span>Thorough</span></label>
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label for="max">Companies</label>
+                      <select id="max" name="max" class="input">
+                        <option>10</option><option>25</option><option>40</option><option selected>60</option><option>80</option><option>100</option><option>150</option>
+                      </select>
+                    </div>
                     <div class="field field-wide">
                       <div class="field-head">
                         <label for="catInput">Categories</label>
@@ -181,9 +182,9 @@
               </section>
           </div>
 
-          <section class="showcase" id="preview" aria-labelledby="previewLabel">
-            <div class="section-head"><h2 id="previewLabel">Example map</h2><span id="previewFacts" class="muted"></span><a id="previewLink" class="hidden" href="#/maps">Open map</a></div>
-            <div class="showcase-body" id="previewBody"></div>
+          <section class="showcase" id="preview" aria-label="Maps">
+            <div class="atlas-bar"><a class="preview-title" id="previewTitle"></a><button class="atlas-pause" type="button" id="previewPause" hidden aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="pause" d="M4 3h3v10H4zM9 3h3v10H9z"/><path class="play" d="M5 3l8 5-8 5z"/></svg></button></div>
+            <a class="atlas-link" id="previewLink" aria-label="Open this map"><span class="atlas" id="previewBody" aria-hidden="true"></span></a>
           </section>
 
           <section class="showcase hidden" id="checkSide" aria-labelledby="checkSideTitle">
@@ -193,12 +194,6 @@
                 <thead><tr><th>Capability</th><th class="you-col">You</th><th>Northwind</th><th>Acme</th><th>Globex</th></tr></thead>
                 <tbody id="demoMatrix"></tbody>
               </table></div>
-              <dl class="report-points">
-                <div><dt>AI gaps</dt><dd>AI features competitors show that your site doesn't mention.</dd></div>
-                <div><dt>Where you're behind</dt><dd>Each gap, with the competitors and the pages that show it.</dd></div>
-                <div><dt>What to improve first</dt><dd>Concrete steps, ranked by impact and effort.</dd></div>
-                <div><dt>Where you lead</dt><dd>What you show that few or no competitors do.</dd></div>
-              </dl>
             </div>
             <p class="hint">Every gap is double-checked on your own site before it is reported. Powered by Olostep.</p>
           </section>
@@ -208,10 +203,6 @@
             <div id="checksGrid" class="card-grid"></div>
           </section>
 
-          <section id="recentWrap" class="recent hidden">
-            <div class="section-head"><h2>Recent maps</h2><a href="#/maps">View all</a></div>
-            <div id="recentGrid" class="card-grid"></div>
-          </section>
         </div>
       </section>
 
@@ -284,21 +275,15 @@
               <span id="boardCount" class="muted num" aria-live="polite"></span>
             </div>
             <div id="board" class="board"></div>
-            <p class="board-key hint"><span><i class="oss"></i>Open source</span><span><i class="low"></i>Placement to review</span><span>Click a company for its facts and sources. Drag it to change its category.</span></p>
+            <p class="board-key hint"><span><i class="low"></i>Placement to review</span><span>Click a company for its facts and sources. Drag it to change its category.</span></p>
           </div>
 
           <div class="tab-panel hidden" data-panel="poster" role="tabpanel">
             <div class="poster-toolbar">
-              <div class="legend">
-                <span class="legend-item"><span class="lg lg-solid"></span>Confident placement</span>
-                <span class="legend-item"><span class="lg lg-dashed"></span>Low confidence (&lt; 0.6)</span>
-                <span class="legend-item"><span class="lg lg-dot"></span>Open source</span>
-                <span class="legend-item"><span class="lg lg-faded"></span>Site unreadable</span>
-              </div>
+              <p class="hint poster-hint">Hover a company to see its description.</p>
               <a class="btn btn-sm" id="posterOpen" target="_blank" rel="noopener" data-icon="external">Open full size</a>
             </div>
             <div class="poster-frame" id="poster" role="img" aria-label="Market map poster"></div>
-            <p class="hint">Hover a company on the poster to see its description.</p>
           </div>
 
           <div class="tab-panel hidden" data-panel="companies" role="tabpanel">
@@ -359,12 +344,13 @@
           </div>
 
           <div class="tab-panel hidden" data-panel="gaps" role="tabpanel">
-            <div class="two-col">
-              <section class="panel">
-                <div class="panel-head"><h2>Companies per category</h2><span class="hint">Crowded and thin categories are flagged</span></div>
+            <div class="gaps">
+              <section aria-labelledby="gapBarsTitle">
+                <h2 id="gapBarsTitle">Companies per category</h2>
                 <div id="gapBars" class="bars"></div>
               </section>
-              <article id="gapsMd" class="panel prose"></article>
+              <article id="gapsMd" class="prose"></article>
+              <div id="gapsTable" class="prose gaps-table"></div>
             </div>
           </div>
 
@@ -450,102 +436,108 @@
       <section id="aboutView" class="view hidden">
         <div class="page page-wide about">
           <header class="about-hero">
-            <p class="about-eyebrow"><span class="about-pill"><i aria-hidden="true"></i>Powered by Olostep</span></p>
             <h1>Every company in a market, on one map</h1>
-            <p class="about-lede">Type a market. Open Market Map searches the live web, reads each company's own site and sorts what it finds into categories. Or paste your own website to see where you stand against your competitors. Every fact links back to the page it came from, so you can check it in one click.</p>
+            <p class="about-lede">Open Market Map searches the live web, reads each company’s own site and sorts what it finds. Every fact links back to its page, so you can check it in one click.</p>
             <div class="about-actions">
               <a class="btn btn-primary" href="#/" data-icon="plus">Make a map</a>
               <a class="btn" href="#/check" data-icon="search">Check my company</a>
-              <a class="btn" href="https://www.olostep.com/?utm_source=open-market-map&amp;utm_medium=about" target="_blank" rel="noopener" data-icon="external">Get a free Olostep API key</a>
             </div>
           </header>
 
           <section class="about-section" aria-labelledby="aboutUses">
             <div class="about-section-head">
               <h2 id="aboutUses">Three ways to use it</h2>
-              <p>All three read the live web with Olostep and link every claim to its source.</p>
             </div>
-            <div class="about-grid about-grid-3">
-              <a class="about-card about-use" href="#/"><span class="about-icon" data-icon="plus"></span><h3>Map a market</h3><p>One phrase in, a poster of 50 to 150 companies out, sorted into categories, with a sourced CSV and a gap report.</p></a>
-              <a class="about-card about-use" href="#/check"><span class="about-icon" data-icon="search"></span><h3>Check my company</h3><p>Paste your website. See the AI your competitors use that your site doesn't mention, where else you're behind, what to improve first and where you lead.</p></a>
-              <a class="about-card about-use" href="#/maps"><span class="about-icon" data-icon="crowded"></span><h3>Where do I fit?</h3><p>Open any map and paste a company's site to see its category, its closest competitors and what makes it stand out.</p></a>
-            </div>
+            <ul class="use-grid">
+              <li><a class="use-card" href="#/"><h3>Map a market<span class="row-go" data-icon="chevron" aria-hidden="true"></span></h3><p>Type one phrase. Get its companies sorted into categories.</p></a></li>
+              <li><a class="use-card" href="#/check"><h3>Check my company<span class="row-go" data-icon="chevron" aria-hidden="true"></span></h3><p>Paste your website. See what competitors offer that you don’t mention.</p></a></li>
+              <li><a class="use-card" href="#/maps"><h3>Where do I fit?<span class="row-go" data-icon="chevron" aria-hidden="true"></span></h3><p>Open a map and paste a company’s site to see its category and closest competitors.</p></a></li>
+            </ul>
           </section>
 
           <section class="about-section" aria-labelledby="aboutHow">
             <div class="about-section-head">
               <h2 id="aboutHow">How a map is made</h2>
-              <p>Six steps, from one search to a finished map. Olostep searches the web and reads every company’s site.</p>
+              <p>Six steps, from one search to a finished map.</p>
             </div>
-            <ol class="about-steps">
-              <li><span class="build-num">01</span><div><h3>Search the web <span class="chip-svc olostep">Olostep</span></h3><p>Runs a set of searches such as “best AI web scraping tools”, reads the list pages they return and collects every company those pages link to.</p></div></li>
-              <li><span class="build-num">02</span><div><h3>Screen</h3><p>Drops sites that aren’t companies in the market, such as news sites, directories and blogs.</p></div></li>
-              <li><span class="build-num">03</span><div><h3>Read company sites <span class="chip-svc olostep">Olostep</span></h3><p>Reads each homepage, then the pricing and about pages when a site has them.</p></div></li>
-              <li><span class="build-num">04</span><div><h3>Extract the facts</h3><p>Pulls out what each company does, product type, pricing, audience and whether it’s open source, each with its source link. What a site doesn’t say stays “Not stated”.</p></div></li>
-              <li><span class="build-num">05</span><div><h3>Group into categories</h3><p>Sorts companies into categories. You can rename, merge or move anything afterwards.</p></div></li>
-              <li><span class="build-num">06</span><div><h3>Draw the map</h3><p>Renders the poster, the CSV, the gap report and the share page. No API calls, so re-drawing after an edit is free.</p></div></li>
+            <ol class="flow">
+              <li><span class="flow-num" aria-hidden="true">1</span><i class="flow-line" aria-hidden="true"></i><h3>Search the web</h3><p>Olostep runs searches such as “best AI web scraping tools” and collects every company the results link to.</p></li>
+              <li><span class="flow-num" aria-hidden="true">2</span><i class="flow-line" aria-hidden="true"></i><h3>Screen</h3><p>News sites, directories and blogs are dropped. Only companies in the market stay.</p></li>
+              <li><span class="flow-num" aria-hidden="true">3</span><i class="flow-line" aria-hidden="true"></i><h3>Read company sites</h3><p>Olostep reads each homepage, then the pricing and about pages when a site has them.</p></li>
+              <li><span class="flow-num" aria-hidden="true">4</span><i class="flow-line" aria-hidden="true"></i><h3>Extract the facts</h3><p>Product, pricing, audience and open source, each with its source link.</p></li>
+              <li><span class="flow-num" aria-hidden="true">5</span><i class="flow-line" aria-hidden="true"></i><h3>Group into categories</h3><p>Companies are sorted into categories. You can rename, merge or move anything.</p></li>
+              <li><span class="flow-num" aria-hidden="true">6</span><i class="flow-line" aria-hidden="true"></i><h3>Draw the map</h3><p>The poster, CSV, gap report and share page are made. Re-drawing after an edit is free.</p></li>
             </ol>
           </section>
 
           <section class="about-section" aria-labelledby="aboutGet">
             <div class="about-section-head">
               <h2 id="aboutGet">What you get</h2>
-              <p>Plain files in your maps folder. Open them, edit them, put them in git.</p>
+              <p>Plain files you can open, edit and share.</p>
             </div>
-            <div class="about-grid">
-              <div class="about-card"><h3>Map poster</h3><p>PNG and SVG, ready for a slide or a blog post.</p><code>map.png · map.svg</code></div>
-              <div class="about-card"><h3>Sourced company list</h3><p>One row per company, with the link behind every fact.</p><code>companies.csv</code></div>
-              <div class="about-card"><h3>Gap report</h3><p>Crowded categories, thin ones and where the market has room.</p><code>gaps.md</code></div>
-              <div class="about-card"><h3>Editable map</h3><p>Fix a category by hand and re-render without new API calls.</p><code>map.yaml</code></div>
-              <div class="about-card"><h3>Share page</h3><p>An interactive page, link preview card and ready-to-post text.</p><code>share/index.html</code></div>
-              <div class="about-card"><h3>Rebuild script</h3><p>The whole pipeline in one readable file, to run or learn from.</p><code>rebuild.mjs</code></div>
-              <div class="about-card"><h3>Competitor report</h3><p>Your gaps, AI first, with steps to improve. Ready to send to your team.</p><code>.checks/yourcompany.com.md</code></div>
-              <div class="about-card"><h3>Fit card</h3><p>Where a company sits on a map, as a card and ready-to-post text.</p><code>fit/yourcompany.com.png</code></div>
-              <div class="about-card"><h3>Run report</h3><p>Credits, timings and every Olostep search and batch id.</p><code>run.json</code></div>
-            </div>
-          </section>
-
-          <section class="about-section" aria-label="Built on">
-            <div class="about-card about-feature">
-              <span class="chip-svc olostep">Web data</span>
-              <h3>Olostep</h3>
-              <p>Every search and every page read goes through the Olostep API: <code>/v1/searches</code> to find companies, <code>/v1/batches</code> and <code>/v1/scrapes</code> to read their sites as clean markdown, and <code>/v1/maps</code> to list the pages of your own site for a company check. Dozens of pages are read at once, so a standard map takes minutes, not hours.</p>
-              <a href="https://docs.olostep.com" target="_blank" rel="noopener" data-icon="external">Olostep docs</a>
-            </div>
+            <ul class="get-main">
+              <li><div class="pv pv-map" aria-hidden="true"><span class="pv-block" style="--hue:#16794f;--n:6"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="pv-block" style="--hue:#2b62c4;--n:4"><i></i><i></i><i></i><i></i></span><span class="pv-block" style="--hue:#7650b8;--n:4"><i></i><i></i><i></i><i></i></span><span class="pv-block" style="--hue:#0d7680;--n:3"><i></i><i></i><i></i></span><span class="pv-block" style="--hue:#a8620e;--n:3"><i></i><i></i><i></i></span></div><h3>Map poster</h3><p>Ready for a slide or a blog post.</p><code>map.png, map.svg</code></li>
+              <li><div class="pv pv-csv" aria-hidden="true"><span class="pv-top"><b>name</b><span>pricing</span><u>source</u></span><span class=""><b>Pinecone</b><span>Freemium</span><u>pinecone.io/pricing</u></span><span class=""><b>MongoDB</b><span>Freemium</span><u>mongodb.com</u></span><span class=""><b>Weaviate</b><span>Open source</span><u>weaviate.io</u></span></div><h3>Sourced company list</h3><p>One row per company, with the link behind every fact.</p><code>companies.csv</code></li>
+              <li><div class="pv pv-gaps" aria-hidden="true"><span><b>Dedicated</b><i style="width:100%"></i><em>11</em></span><span><b>Multi-model</b><i style="width:82%"></i><em>9</em></span><span><b>Search</b><i style="width:73%"></i><em>8</em></span><span><b>Postgres</b><i style="width:45%"></i><em>5</em></span></div><h3>Gap report</h3><p>Crowded categories, thin ones and where the market has room.</p><code>gaps.md</code></li>
+            </ul>
+            <ul class="get-more">
+              <li><h3>Editable map</h3><p>Fix a category by hand and re-draw it for free.</p><code>map.yaml</code></li>
+              <li><h3>Share page</h3><p>An interactive page, a preview card and a ready post.</p><code>share/index.html</code></li>
+              <li><h3>Competitor report</h3><p>Your gaps, AI first, with steps to improve.</p><code>.checks/yourcompany.com.md</code></li>
+              <li><h3>Fit card</h3><p>Where a company sits on a map, as an image.</p><code>fit/yourcompany.com.png</code></li>
+              <li><h3>Run report</h3><p>Credits, timings and every Olostep search.</p><code>run.json</code></li>
+              <li><h3>Rebuild script</h3><p>All the steps in one file, to run or learn from.</p><code>rebuild.mjs</code></li>
+            </ul>
           </section>
 
           <section class="about-section" aria-labelledby="aboutRules">
             <div class="about-section-head">
               <h2 id="aboutRules">What it promises</h2>
             </div>
-            <div class="about-grid about-grid-3">
-              <div class="about-card"><span class="about-icon" data-icon="link"></span><h3>Sourced</h3><p>Each fact on the map links to the page it was read from.</p></div>
-              <div class="about-card"><span class="about-icon" data-icon="alert"></span><h3>Honest about gaps</h3><p>No guessing. A fact a site doesn’t state is marked “Not stated”, not invented.</p></div>
-              <div class="about-card"><span class="about-icon" data-icon="check"></span><h3>Yours</h3><p>Runs on your machine with your own API keys. Your maps stay in your own folder.</p></div>
+            <ul class="promise">
+              <li><h3>Sourced</h3><p>Each fact on the map links to the page it was read from.</p></li>
+              <li><h3>Honest about gaps</h3><p>A fact a site doesn’t state is marked “Not stated”, never invented.</p></li>
+              <li><h3>Yours</h3><p>Open source. Run it with your own keys and your maps stay in your own folder.</p></li>
+            </ul>
+          </section>
+
+          <section class="about-section about-band" aria-labelledby="aboutData">
+            <div>
+              <h2 id="aboutData">Web data by Olostep</h2>
+              <p class="about-text">Every search and page read goes through the Olostep API. It reads dozens of pages at once, so a standard map takes minutes, not hours.</p>
+            </div>
+            <div class="about-actions">
+              <a class="btn" href="https://www.olostep.com/?utm_source=open-market-map&amp;utm_medium=about" target="_blank" rel="noopener">Get a free API key</a>
+              <a class="btn btn-ghost" href="https://docs.olostep.com" target="_blank" rel="noopener">Read the docs</a>
             </div>
           </section>
 
-          <section class="about-section about-two" aria-label="Your setup and the command line">
-            <div class="panel about-setup">
-              <div class="panel-head"><h2>Your setup</h2></div>
+          <div class="about-pair">
+          <section class="about-section" aria-labelledby="aboutSet">
+            <div class="about-section-head">
+              <h2 id="aboutSet">Your setup</h2>
+            </div>
+            <div class="about-body">
               <dl class="about-dl" id="aboutSetup"></dl>
             </div>
-            <div class="panel about-setup">
-              <div class="panel-head"><h2>From the terminal</h2><span class="hint">Same pipeline, same maps folder</span></div>
-              <div class="about-cli">
-                <span class="build-os">Make a map</span>
-                <div class="code-box"><code id="aboutCliGen">open-market-map "AI web scraping" --max 100</code><button class="btn btn-sm" type="button" data-copy="aboutCliGen" data-icon="copy">Copy</button></div>
-                <span class="build-os">Re-draw after editing map.yaml</span>
-                <div class="code-box"><code id="aboutCliRender">open-market-map render ./maps/ai-web-scraping/map.yaml</code><button class="btn btn-sm" type="button" data-copy="aboutCliRender" data-icon="copy">Copy</button></div>
-                <span class="build-os">A month later: find new companies</span>
-                <div class="code-box"><code id="aboutCliRefresh">open-market-map refresh ./maps/ai-web-scraping</code><button class="btn btn-sm" type="button" data-copy="aboutCliRefresh" data-icon="copy">Copy</button></div>
-                <span class="build-os">Check your company against its competitors</span>
-                <div class="code-box"><code id="aboutCliCheck">open-market-map check yourcompany.com</code><button class="btn btn-sm" type="button" data-copy="aboutCliCheck" data-icon="copy">Copy</button></div>
-                <span class="build-os">Posts and embed code for sharing</span>
-                <div class="code-box"><code id="aboutCliShare">open-market-map share ./maps/ai-web-scraping --url https://you.github.io/ai-web-scraping/</code><button class="btn btn-sm" type="button" data-copy="aboutCliShare" data-icon="copy">Copy</button></div>
-              </div>
+          </section>
+
+          <section class="about-section" aria-labelledby="aboutCli">
+            <div class="about-section-head">
+              <h2 id="aboutCli">From the terminal</h2>
+              <p>The same steps and the same files, without the browser.</p>
+            </div>
+            <div class="about-body">
+              <ul class="rows rows-cli">
+                <li><span class="build-os">Make a map</span><div class="code-box"><code id="aboutCliGen">open-market-map "AI web scraping" --max 100</code><button class="btn btn-sm" type="button" data-copy="aboutCliGen" data-icon="copy">Copy</button></div></li>
+                <li><span class="build-os">Re-draw after editing map.yaml</span><div class="code-box"><code id="aboutCliRender">open-market-map render ./maps/ai-web-scraping/map.yaml</code><button class="btn btn-sm" type="button" data-copy="aboutCliRender" data-icon="copy">Copy</button></div></li>
+                <li><span class="build-os">A month later: find new companies</span><div class="code-box"><code id="aboutCliRefresh">open-market-map refresh ./maps/ai-web-scraping</code><button class="btn btn-sm" type="button" data-copy="aboutCliRefresh" data-icon="copy">Copy</button></div></li>
+                <li><span class="build-os">Check your company against its competitors</span><div class="code-box"><code id="aboutCliCheck">open-market-map check yourcompany.com</code><button class="btn btn-sm" type="button" data-copy="aboutCliCheck" data-icon="copy">Copy</button></div></li>
+                <li><span class="build-os">Posts and embed code for sharing</span><div class="code-box"><code id="aboutCliShare">open-market-map share ./maps/ai-web-scraping --url https://you.github.io/ai-web-scraping/</code><button class="btn btn-sm" type="button" data-copy="aboutCliShare" data-icon="copy">Copy</button></div></li>
+              </ul>
             </div>
           </section>
+          </div>
 
           <footer class="about-foot">
             <span class="about-pill"><i aria-hidden="true"></i>Powered by Olostep</span>
@@ -554,6 +546,7 @@
           </footer>
         </div>
       </section>
+      <button type="button" class="motion-btn" id="motionBtn">Pause background</button>
   </main>
 
   <aside id="drawer" class="drawer" role="dialog" aria-labelledby="drawerTitle" hidden></aside>

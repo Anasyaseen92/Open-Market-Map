@@ -1,5 +1,9 @@
 // Open Market Map UI: plain JS, no build step. Talks to the local server in src/server/server.ts.
 
+import { createAtlas, factLine, hue, letter } from "./atlas.js";
+import { createBackdrop } from "./backdrop.js";
+import { arrive, grow, rearrange, slideLine } from "./motion.js";
+
 // ---------------------------------------------------------------- helpers
 const $ = (sel, el = document) => el.querySelector(sel);
 const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
@@ -88,9 +92,9 @@ const PRICING = {
   "usage-based": "Usage-based",
   "contact-sales": "Contact sales",
   "open-source": "Open source",
-  unknown: "Unknown",
+  unknown: "Not stated",
 };
-const OSS = { yes: "Yes", partial: "Partly", no: "No", unknown: "Unknown" };
+const OSS = { yes: "Yes", partial: "Partly", no: "No", unknown: "Not stated" };
 const LOW_CONF = 0.6;
 const FILES = [
   ["map.png", "Poster", "PNG"],
@@ -288,6 +292,7 @@ function route() {
 /** Shows one top-level view and marks the matching nav link. */
 function showView(id) {
   for (const v of ["homeView", "mapsView", "mapView", "aboutView", "checkView"]) $(`#${v}`).classList.toggle("hidden", v !== id);
+  document.body.dataset.view = id;
   markNav(id === "mapsView" || id === "mapView" ? "maps" : id === "aboutView" ? "about" : id === "checkView" ? "check" : state.homeMode === "check" ? "check" : "home");
   $("#newMapBtn").classList.toggle("hidden", id === "homeView");
   closeDrawer();
@@ -310,17 +315,19 @@ async function loadJobs() {
   state.jobs = await api("/api/jobs").catch(() => []);
   renderSidebar();
 }
+/** A saved map: its name, its three biggest categories, and how much of the market each one holds. */
 function mapCard(m) {
+  const sizes = [...(m.sizes ?? [])].filter((c) => c.count).sort((a, b) => b.count - a.count);
+  const rest = sizes.slice(3);
+  const left = rest.reduce((n, c) => n + c.count, 0);
+  const parts = [...sizes.slice(0, 3), ...(rest.length ? [{ name: plural(rest.length, "more category", "more categories"), count: left }] : [])];
   return `<a class="map-card" href="#/map/${m.slug}">
-    <div class="map-card-thumb" aria-hidden="true">${(m.sizes ?? [])
-      .map((c, i) => `<div class="mini-block" style="--hue:${hue(i)};--n:${Math.max(c.count, 2)}"><b>${esc(c.name)}</b><span>${"<i></i>".repeat(c.count)}</span></div>`)
-      .join("")}</div>
-    <div class="map-card-body">
-      <div class="map-card-title">${esc(m.query || m.title)}</div>
-      <div class="map-card-meta">${
-        m.error ? "Could not read map.yaml" : `${plural(m.companies, "company", "companies")} · ${plural(m.categories, "category", "categories")} · ${fmtAgo(m.updatedAt)}`
-      }</div>
-    </div></a>`;
+    <div>
+      <h2 class="map-card-title">${esc(m.query || m.title)}</h2>
+      <p class="map-card-meta">${m.error ? "Could not read map.yaml" : `${plural(m.companies, "company", "companies")} · ${fmtAgo(m.updatedAt)}`}</p>
+    </div>
+    <div class="share-bar" aria-hidden="true">${parts.map((c) => `<i style="flex-grow:${c.count}"></i>`).join("")}</div>
+    <ul class="share-list">${parts.map((c) => `<li><span>${esc(c.name)}</span><b>${nf.format(c.count)}</b></li>`).join("")}</ul></a>`;
 }
 function renderSidebar() {
   $("#mapCount").textContent = state.maps.length ? nf.format(state.maps.length) : "";
@@ -336,7 +343,7 @@ function renderSidebar() {
   // Maps page grid.
   const q = $("#mapSearch").value.trim().toLowerCase();
   const maps = state.maps.filter((m) => !q || `${m.title} ${m.query}`.toLowerCase().includes(q));
-  $("#mapsSub").textContent = state.maps.length ? state.info?.hosted ? `Example maps and your own. Yours are private to this browser and kept for ${state.info.hosted.keepDays} days.` : `${plural(state.maps.length, "map")} saved in your maps folder` : "";
+  $("#mapsSub").textContent = state.info && state.maps.length ? state.info?.hosted ? `Example maps and your own. Yours are private to this browser and kept for ${state.info.hosted.keepDays} days.` : `${plural(state.maps.length, "map")} saved in your maps folder` : "";
   $("#mapList").innerHTML = maps.length
     ? maps.map(mapCard).join("")
     : `<div class="empty empty-wide"><strong>${state.maps.length ? "No maps match your search" : "No maps yet"}</strong>${
@@ -348,6 +355,8 @@ function showMaps() {
   showView("mapsView");
   document.title = "Maps · Open Market Map";
   renderSidebar();
+  arrive($$("#mapList .map-card"));
+  grow($$("#mapList .share-bar i"));
 }
 $("#mapSearch").addEventListener("input", renderSidebar);
 
@@ -385,6 +394,7 @@ function showAbout() {
   showView("aboutView");
   document.title = "About · Open Market Map";
   renderAbout();
+  grow($$("#aboutView :is(.flow-line, .pv-gaps i)"));
 }
 /** Fills in the live parts of the About page: version, model and this install's setup. */
 function renderAbout() {
@@ -426,10 +436,9 @@ function showHome(mode) {
 }
 
 function renderRecent() {
+  if ($("#homeView").classList.contains("booting")) return;
   const maps = state.maps.filter((m) => !m.error);
-  $("#recentWrap").classList.toggle("hidden", maps.length < 2 || state.homeMode === "check");
-  $("#recentGrid").innerHTML = maps.slice(1, 4).map(mapCard).join("");
-  renderShowcase(maps[0]);
+  renderShowcase(maps.slice(0, 3));
 }
 
 /** Drawn on the home page before any map exists: real companies, clearly labelled as an example. */
@@ -441,31 +450,42 @@ const EXAMPLE_MAP = {
     ["Libraries", ["Faiss", "Annoy", "ScaNN"], [0, 1, 2]],
   ].map(([name, names, oss]) => ({ name, companies: names.map((n, i) => ({ name: n, domain: n, confidence: 1, open_source: oss.includes(i) ? "yes" : "no" })) })),
 };
+createBackdrop($("#backdrop"), $("#motionBtn"));
+let showcase = null;
 let showcaseKey = null;
-/** The home page shows the newest map, drawn live in the same way as the map view. */
-async function renderShowcase(latest) {
-  const key = latest ? `${latest.slug}:${latest.updatedAt}` : "example";
+/** The home page shows the three newest maps in turn. It is set up once per set of maps, so coming back never replays it. */
+function renderShowcase(maps) {
+  const key = maps.map((m) => `${m.slug}:${m.updatedAt}`).join() || "example";
   if (key === showcaseKey) return;
   showcaseKey = key;
-  let map = EXAMPLE_MAP;
-  if (latest) {
-    try {
-      map = (await api(`/api/maps/${latest.slug}`)).map;
-    } catch {
-      map = null;
-    }
-    if (key !== showcaseKey) return;
-  }
+  showcase?.destroy();
+  const list = maps.length ? maps : [{ query: "Vector databases" }];
   const link = $("#previewLink");
-  link.classList.toggle("hidden", !latest);
-  $("#previewLabel").textContent = latest ? `Latest map: ${latest.query || latest.title}` : "Example map: vector databases";
-  $("#previewFacts").textContent = latest
-    ? `${plural(latest.companies, "company", "companies")} in ${plural(latest.categories, "category", "categories")}, updated ${fmtAgo(latest.updatedAt)}`
-    : "This is what you get. Yours will have a source for every fact.";
-  if (latest) link.href = `#/map/${latest.slug}`;
-  const board = map ? `<div class="board">${boardHtml(map.categories, { interactive: false })}</div>` : `<div class="empty"><strong>Could not read this map</strong>Its file may be damaged. Your other maps are not affected.<a class="btn" href="#/maps">See all maps</a></div>`;
-  $("#previewBody").innerHTML = latest ? `<a class="showcase-link" href="#/map/${latest.slug}" aria-label="Open the ${esc(latest.query || latest.title)} map">${board}</a>` : board;
+  const pause = $("#previewPause");
+  pause.hidden = true;
+  const loaded = [];
+  showcase = createAtlas($("#previewBody"), {
+    count: list.length,
+    load: async (i) => (loaded[i] ??= maps.length ? await api(`/api/maps/${list[i].slug}`).then((d) => d.map.categories, () => null) : EXAMPLE_MAP.categories),
+    onShow: (i) => {
+      const m = list[i];
+      const name = m.query || m.title;
+      const title = $("#previewTitle");
+      title.innerHTML = `<strong>${esc(name)}</strong><span>${maps.length ? plural(m.companies, "company", "companies") : "An example"}</span>`;
+      if (!maps.length) return;
+      title.href = link.href = `#/map/${m.slug}`;
+      link.setAttribute("aria-label", `Open the ${name} map`);
+    },
+    onPlaying: (on) => {
+      if (on) pause.hidden = false;
+      pause.classList.toggle("paused", !on);
+      pause.setAttribute("aria-label", on ? "Pause" : "Play");
+    },
+  });
 }
+$("#previewPause").addEventListener("click", () => showcase.toggle());
+// Nothing should move beside someone who is typing.
+$("#query").addEventListener("input", () => showcase?.hold());
 
 const form = $("#genForm");
 const maxInput = $("#max");
@@ -637,7 +657,7 @@ function followJob(job) {
   $("#jobActivity").textContent = "Starting…";
   setJobProgress(0);
   $("#stepper").innerHTML = steps.map(
-    (s) => `<li class="step" data-step="${s.key}"><span class="step-bar"></span>
+    (s) => `<li class="step" data-step="${s.key}">
       <span class="step-name"><span class="step-state"></span>${s.name}</span><span class="step-desc">${s.desc}</span></li>`,
   ).join("");
 
@@ -761,6 +781,7 @@ $("#jobRetry").addEventListener("click", () => {
 
 // ---------------------------------------------------------------- map view
 async function openMap(slug, tab) {
+  const fresh = state.slug !== slug;
   if (state.slug !== slug || !state.data) {
     if (state.slug !== slug) {
       $("#poster").innerHTML = '<div class="skeleton sk-poster"></div>';
@@ -799,6 +820,10 @@ async function openMap(slug, tab) {
   renderPoster();
   renderAll();
   $("#main").scrollTop = 0;
+  if (fresh) {
+    arrive($$("#board .block"));
+    grow($$("#mapView .bar-fill"));
+  }
 }
 
 function resetDraft() {
@@ -864,6 +889,7 @@ function renderCounts() {
 function switchTab(tab) {
   if (tab !== state.tab) closeDrawer();
   state.tab = tab;
+  const from = $("#tabs [aria-selected='true']");
   $$("#tabs [role=tab]").forEach((b) => {
     const on = b.dataset.tab === tab;
     b.setAttribute("aria-selected", String(on));
@@ -873,7 +899,11 @@ function switchTab(tab) {
   // On a phone the tab row scrolls sideways: bring the open tab into view.
   const row = $("#tabs");
   const on = $("#tabs [aria-selected='true']");
-  if (on) row.scrollLeft = on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
+  slideLine(from, on);
+  const centre = () => on && (row.scrollLeft = on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2);
+  centre();
+  // Counts and the font arrive after the first layout and make the tabs wider.
+  document.fonts.ready.then(() => requestAnimationFrame(centre));
 }
 $("#tabs").addEventListener("click", (e) => {
   const b = e.target.closest("[data-tab]");
@@ -893,8 +923,6 @@ $("#tabs").addEventListener("keydown", (e) => {
 
 // ---------------------------------------------------------------- the map itself
 /** One hue per category, used for that category everywhere: map, table, details and gap chart. */
-const HUES = ["#2f5bd8", "#c2410c", "#0f7b4f", "#8b2fb8", "#0b7285", "#be185d", "#8a6100", "#5b4be0", "#4d6b1a", "#a8322a", "#1d6a96", "#74508f"];
-const hue = (i) => HUES[((i % HUES.length) + HUES.length) % HUES.length];
 const hueOf = (name) => hue(state.draft.categories.findIndex((c) => c.name === name));
 
 const board = { find: "", pill: null };
@@ -914,7 +942,7 @@ function boardHtml(categories, { interactive = true, match = null } = {}) {
         .map((co) => {
           const cls = ["tile", co.confidence < LOW_CONF && "low", co.unreadable && "faded", match && !match(co) && "dim"].filter(Boolean).join(" ");
           const notes = [co.open_source === "yes" && "open source", co.confidence < LOW_CONF && "placement to review"].filter(Boolean).join(", ");
-          const body = `<span class="tile-mark" aria-hidden="true">${esc(initials(co.name))}</span><span class="tile-name">${esc(co.name)}</span>${co.open_source === "yes" ? '<i class="oss" aria-hidden="true"></i>' : ""}`;
+          const body = `<span class="tile-mark" aria-hidden="true">${esc(letter(co.name))}</span><span class="tile-text"><span class="tile-name">${esc(co.name)}</span><span class="tile-fact">${esc(factLine(co))}</span></span>`;
           return interactive
             ? `<button type="button" class="${cls}" draggable="true" data-domain="${esc(co.domain)}" title="${esc(co.description || co.name)}" aria-label="${esc(co.name)}${notes ? `, ${notes}` : ""}">${body}</button>`
             : `<span class="${cls}">${body}</span>`;
@@ -938,9 +966,10 @@ function boardMatch() {
 function renderBoard() {
   const all = allCompanies();
   const match = boardMatch();
-  $("#board").innerHTML = state.draft.categories.length
+  const html = state.draft.categories.length
     ? boardHtml(state.draft.categories, { match })
     : `<div class="empty"><strong>No categories yet</strong>Companies are grouped by category, so add one first.<a class="btn" href="#/map/${encodeURIComponent(state.slug)}/categories">Add a category</a></div>`;
+  rearrange($("#board"), () => ($("#board").innerHTML = html));
   $("#boardPills").innerHTML = PILLS.map((p) => {
     const n = all.filter(({ co }) => p.test(co)).length;
     return n ? `<button type="button" class="pill" data-pill="${p.key}" aria-pressed="${board.pill === p.key}">${p.label}<span class="num">${nf.format(n)}</span></button>` : "";
@@ -948,11 +977,20 @@ function renderBoard() {
   $("#boardCount").textContent = match ? `${nf.format(all.filter(({ co }) => match(co)).length)} of ${nf.format(all.length)} highlighted` : "";
   markOpenTile();
 }
+/** Search and filters only change which companies stand out, so the board stays and the rest fade back. */
+function highlight() {
+  const match = boardMatch();
+  const all = allCompanies();
+  const hit = new Set(all.filter(({ co }) => !match || match(co)).map(({ co }) => co.domain));
+  $$("#board .tile").forEach((t) => t.classList.toggle("dim", !hit.has(t.dataset.domain)));
+  $$("#boardPills .pill").forEach((p) => p.setAttribute("aria-pressed", String(p.dataset.pill === board.pill)));
+  $("#boardCount").textContent = match ? `${nf.format(hit.size)} of ${nf.format(all.length)} highlighted` : "";
+}
 const markOpenTile = () => $$("#board .tile").forEach((t) => t.classList.toggle("open", t.dataset.domain === drawer.domain));
 
 $("#boardFind").addEventListener("input", (e) => {
   board.find = e.target.value;
-  renderBoard();
+  highlight();
 });
 $("#boardFind").addEventListener("keydown", (e) => {
   if (e.key !== "Enter") return;
@@ -963,13 +1001,12 @@ $("#boardPills").addEventListener("click", (e) => {
   const key = e.target.closest("[data-pill]")?.dataset.pill;
   if (!key) return;
   board.pill = board.pill === key ? null : key;
-  renderBoard();
-  $(`[data-pill="${key}"]`)?.focus();
+  highlight();
 });
 $("#mapMeta").addEventListener("click", (e) => {
   if (!e.target.closest("[data-review]")) return;
   board.pill = "review";
-  renderBoard();
+  highlight();
   $('[data-tab="map"]').click();
 });
 $("#board").addEventListener("click", (e) => {
@@ -1082,7 +1119,7 @@ function refreshDrawer() {
     </div>
     <div class="drawer-body" style="--hue:${hueOf(cat.name)}">
       <header class="drawer-head">
-        <span class="tile-mark tile-mark-lg" aria-hidden="true">${esc(initials(co.name))}</span>
+        <span class="tile-mark tile-mark-lg" aria-hidden="true">${esc(letter(co.name))}</span>
         <div><h2 id="drawerTitle">${esc(co.name)}</h2><a href="${esc(co.url || `https://${co.domain}`)}" target="_blank" rel="noopener">${esc(co.domain)}</a></div>
       </header>
       ${co.unreadable ? "" : `<p class="drawer-desc">${esc(co.description) || '<span class="muted">No description.</span>'}${co.description ? srcLink(co, "description") : ""}</p>`}
@@ -1136,10 +1173,6 @@ $("#drawer").addEventListener("click", (e) => {
 // ---------------------------------------------------------------- companies
 function allCompanies() {
   return state.draft.categories.flatMap((c) => c.companies.map((co) => ({ co, cat: c })));
-}
-function initials(name) {
-  const w = String(name || "?").replace(/[^\p{L}\p{N} ]/gu, " ").trim().split(/\s+/);
-  return ((w[0]?.[0] ?? "?") + (w.length > 1 ? w[1][0] : (w[0]?.[1] ?? ""))).toUpperCase();
 }
 function srcLink(co, key) {
   const u = co.sources?.[key];
@@ -1208,7 +1241,7 @@ function renderCompanies() {
       const low = co.confidence < LOW_CONF;
       const conf = Math.max(0, Math.min(1, Number(co.confidence) || 0));
       return `<tr data-domain="${esc(co.domain)}" class="${co._orig !== cat.name ? "moved" : ""}">
-        <td><div class="co"><span class="tile-mark" style="--hue:${hueOf(cat.name)}" aria-hidden="true">${esc(initials(co.name))}</span><div>
+        <td><div class="co"><i class="cat-dot" style="--hue:${hueOf(cat.name)}" aria-hidden="true"></i><div>
           <button type="button" class="co-name" data-act="open">${esc(co.name)}</button>
           <a class="co-domain" href="${esc(co.url || `https://${co.domain}`)}" target="_blank" rel="noopener">${esc(co.domain)}</a>${tags.length ? `<div class="co-tags">${tags.join("")}</div>` : ""}</div></div></td>
         <td><select class="input cell-select cell-select-cat" data-act="move" aria-label="Category for ${esc(co.name)}">${cats
@@ -1218,8 +1251,8 @@ function renderCompanies() {
         <td><div class="cell-inline"><select class="input cell-select" data-act="pricing" aria-label="Pricing for ${esc(co.name)}">${Object.entries(PRICING)
           .map(([k, v]) => `<option value="${k}" ${k === co.pricing ? "selected" : ""}>${v}</option>`)
           .join("")}</select>${srcLink(co, "pricing")}</div></td>
-        <td class="audience"><div class="cell-inline cell-top"><span>${esc(co.audience) || '<span class="hint">–</span>'}</span>${co.audience ? srcLink(co, "audience") : ""}</div></td>
-        <td>${co.open_source === "yes" ? '<span class="badge badge-good">Yes</span>' : co.open_source === "partial" ? '<span class="badge badge-accent">Partly</span>' : `<span class="hint">${OSS[co.open_source] ?? "Unknown"}</span>`}</td>
+        <td class="audience"><div class="cell-inline cell-top"><span>${unknownVal(co.audience) ? '<span class="hint">Not stated</span>' : esc(co.audience)}</span>${unknownVal(co.audience) ? "" : srcLink(co, "audience")}</div></td>
+        <td>${co.open_source === "yes" ? '<span class="badge badge-good">Yes</span>' : co.open_source === "partial" ? '<span class="badge badge-accent">Partly</span>' : `<span class="hint">${OSS[co.open_source] ?? OSS.unknown}</span>`}</td>
         <td class="num"><span class="conf ${low ? "low" : ""}" title="${low ? "Low confidence: check this placement" : "Placement confidence"}">
           <span class="conf-bar"><i style="width:${conf * 100}%"></i></span><span class="conf-val num">${conf.toFixed(2)}</span></span></td>
         <td class="row-actions"><button class="btn btn-ghost btn-icon btn-sm" type="button" data-act="delete" aria-label="Remove ${esc(co.name)}" title="Remove from map">${icon("trash")}</button></td>
@@ -1409,9 +1442,9 @@ $("#addCatForm").addEventListener("submit", (e) => {
 
 // ---------------------------------------------------------------- gaps
 const GAP_LABEL = {
-  crowded: { text: "Crowded", cls: "badge-bad", icon: "crowded", tip: "Many companies compete here" },
-  thin: { text: "Thin", cls: "badge-warn", icon: "thin", tip: "Few companies: a possible gap" },
-  empty: { text: "Empty", cls: "badge-warn", icon: "thin", tip: "No companies: a possible gap" },
+  crowded: { text: "Crowded", cls: "badge-warn", icon: "crowded", tip: "Many companies compete here" },
+  thin: { text: "Thin", cls: "", icon: "thin", tip: "Few companies: a possible gap" },
+  empty: { text: "Empty", cls: "", icon: "thin", tip: "No companies: a possible gap" },
 };
 function renderGaps() {
   const stats = [...state.data.stats].sort((a, b) => b.count - a.count);
@@ -1429,7 +1462,14 @@ function renderGaps() {
         })
         .join("")
     : `<p class="hint">No categories.</p>`;
-  $("#gapsMd").innerHTML = state.data.gaps ? markdown(state.data.gaps) : `<p class="hint">No gap report for this map yet.</p>`;
+  const notes = $("#gapsMd");
+  notes.innerHTML = state.data.gaps ? markdown(state.data.gaps).replaceAll("</strong> — ", "</strong>: ") : `<p class="hint">No gap report for this map yet.</p>`;
+  // The file's title and summary line repeat the page header; its table gets the full width.
+  const title = $("h1", notes);
+  if (title?.nextElementSibling?.tagName === "P") title.nextElementSibling.remove();
+  title?.remove();
+  const table = $(".prose-table", notes);
+  $("#gapsTable").replaceChildren(...(table ? [table] : []));
 }
 /** Small markdown renderer for gaps.md: headings, tables, lists, bold, italics, links. */
 function markdown(md) {
@@ -1482,7 +1522,7 @@ const COUNT_LABELS = {
 function renderRun() {
   const r = state.data.run;
   if (!r) {
-    $("#runInfo").innerHTML = `<div class="panel empty"><strong>No run report</strong>This map has no run.json.</div>`;
+    $("#runInfo").innerHTML = "";
     return;
   }
   const steps = Object.entries(r.timingsMs ?? {}).filter(([k]) => k !== "total");
@@ -1534,6 +1574,7 @@ const build = { guide: null, lang: localStorage.getItem("omm.codeLang") || "node
 async function renderBuild() {
   const slug = state.slug;
   $("#buildScript").href = `/api/maps/${slug}/rebuild.mjs?download`;
+  $("#buildSteps").innerHTML = '<li class="build-step"><span></span><div class="skeleton sk-row"></div></li>'.repeat(6);
   let g;
   try {
     g = await api(`/api/maps/${slug}/build`);
@@ -1549,6 +1590,8 @@ async function renderBuild() {
     : "Here is each step that built this map, with the code to do it yourself. This map was made before call counts were recorded, so they are not shown.";
   const kpi = (label, value, sub) =>
     `<div class="panel kpi"><div class="kpi-label">${label}</div><div class="kpi-value">${value}</div><div class="kpi-sub">${sub}</div></div>`;
+  // Maps made before calls were counted have nothing to show here: no row of zeros.
+  $("#buildKpis").classList.toggle("hidden", !g.traced && !s.ms);
   $("#buildKpis").innerHTML = [
     kpi("Total time", s.ms ? fmtDuration(s.ms) : "–", "search to finished map"),
     kpi("Olostep credits", nf.format(s.credits), g.traced ? `${plural(s.searches, "search", "searches")} · ${plural(s.pages, "page")}` : "web search and scraping"),
@@ -1562,11 +1605,14 @@ async function renderBuild() {
       const services = [...new Set(st.calls.map((c) => c.service))];
       if (!services.length) services.push(st.code ? (st.key === "discover" || st.key === "read" ? "olostep" : "claude") : "local");
       const chips = [
-        ...services.map((x) => `<span class="chip-svc ${x}">${x === "local" ? "On your machine" : svc[x]}</span>`),
-        st.ms ? `<span class="chip-svc">${fmtDuration(st.ms)}</span>` : "",
-        st.credits ? `<span class="chip-svc">${plural(st.credits, "credit")}</span>` : "",
-        st.tokens ? `<span class="chip-svc">${compact.format(st.tokens)} tokens</span>` : "",
-      ].join("");
+        ...services.map((x) => (x === "local" ? "On your machine" : svc[x])),
+        st.ms && fmtDuration(st.ms),
+        st.credits && plural(st.credits, "credit"),
+        st.tokens && `${compact.format(st.tokens)} tokens`,
+      ]
+        .filter(Boolean)
+        .map((x) => `<span>${x}</span>`)
+        .join("");
       const calls = st.calls.length
         ? `<div class="build-calls">${st.calls.map((c) => `${nf.format(c.count)} × ${esc(c.endpoint)}`).join(" · ")}</div>`
         : "";
@@ -1583,7 +1629,7 @@ async function renderBuild() {
           </details>`
         : "";
       return `<li class="build-step">
-        <span class="build-num" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>
+        <span class="row-num" aria-hidden="true">${i + 1}</span>
         <div class="build-body">
           <div class="build-head"><h3>${esc(st.label)}</h3><div class="build-meta">${chips}</div></div>
           <p>${esc(st.what)}</p>
@@ -1854,18 +1900,20 @@ const CHECK_STEPS = [
 const HOME_COPY = {
   map: {
     title: "Map any market",
-    lede: "Type a market. Open Market Map finds the companies, reads their sites and sorts them into a map, with a source for every fact.",
+    lede: "See who’s in it, sorted into categories, with a source for every fact.",
     doc: "New map",
   },
   check: {
     title: "See where your company is behind",
-    lede: "Paste your website. Open Market Map finds your competitors, reads their sites and shows what they offer that your site doesn't mention.",
+    lede: "Paste your website. See what competitors offer that your site doesn’t mention.",
     doc: "Check my company",
   },
 };
 
 function markNav(nav) {
+  const from = $(".nav [aria-current='page']");
   $$("[data-nav]").forEach((a) => (a.dataset.nav === nav ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+  slideLine(from, $(".nav [aria-current='page']"));
 }
 
 function setHomeMode(mode) {
@@ -1976,7 +2024,7 @@ const srcA = (href, label) =>
 async function openCheck(domain) {
   state.slug = null;
   showView("checkView");
-  $("#checkBody").innerHTML = `<div class="skeleton sk-title"></div><div class="skeleton sk-line"></div><div class="kpis">${'<div class="kpi panel"><div class="skeleton sk-line"></div></div>'.repeat(4)}</div><div class="gap-list">${'<div class="skeleton sk-block"></div>'.repeat(4)}</div>`;
+  $("#checkBody").innerHTML = `<div class="skeleton sk-title"></div><div class="skeleton sk-line"></div><div class="kpis">${'<div class="kpi panel"><div class="skeleton sk-line"></div></div>'.repeat(4)}</div>${'<div class="skeleton sk-block"></div>'.repeat(2)}`;
   let r;
   try {
     r = await api(`/api/checks/${encodeURIComponent(domain)}`);
@@ -1989,15 +2037,14 @@ async function openCheck(domain) {
 }
 
 function gapList(gaps, empty) {
-  if (!gaps.length) return `<div class="panel check-empty">${icon("check")}<span>${empty}</span></div>`;
-  return `<ul class="gap-list">${gaps
+  if (!gaps.length) return `<div class="check-empty">${icon("check")}<span>${empty}</span></div>`;
+  return `<ul class="rows gap-list">${gaps
     .map((g) => {
       const pct = Math.round((g.count / Math.max(g.total, 1)) * 100);
-      return `<li class="gap-card${g.ai ? " ai" : ""}">
-        <div class="gap-head"><strong>${esc(g.capability)}</strong>${aiChip(g.ai)}<span class="gap-count">${g.count} of ${g.total} competitors</span></div>
-        <div class="gap-bar" role="img" aria-label="${g.count} of ${g.total} competitors"><i style="width:${pct}%"></i></div>
+      return `<li>
+        <h3>${esc(g.capability)}${aiChip(g.ai)}</h3>
+        <div class="gap-share"><span class="gap-bar" aria-hidden="true"><i style="width:${pct}%"></i></span><span class="num">${g.count} of ${g.total}</span></div>
         <div class="gap-who">${g.competitors.map((c) => srcA(c.source, c.name)).join("")}</div>
-        <p class="gap-you">${icon("x")}Not mentioned on your site</p>
       </li>`;
     })
     .join("")}</ul>`;
@@ -2013,7 +2060,9 @@ function renderCheck(r) {
     esc(r.market),
     plural(r.competitors.length, "competitor"),
     `Checked ${esc(fmtAgo(r.checkedAt))}`,
-  ].join('<span class="sep">·</span>');
+  ]
+    .map((x) => `<span>${x}</span>`)
+    .join("");
   $("#checkDownload").href = `/api/checks/${encodeURIComponent(r.domain)}/report.md?download`;
   const ai = r.behind.filter((g) => g.ai);
   const other = r.behind.filter((g) => !g.ai);
@@ -2035,11 +2084,13 @@ function renderCheck(r) {
 
     <section class="check-section" aria-labelledby="chkAi">
       <h2 id="chkAi">AI your competitors use that your site doesn't mention</h2>
+      ${ai.length ? `<p class="muted">How many of them show it, and the page where we found it.</p>` : ""}
       ${gapList(ai, "No AI gaps: your site shows every AI capability your competitors do.")}
     </section>
 
     <section class="check-section" aria-labelledby="chkBehind">
       <h2 id="chkBehind">Where you're behind</h2>
+      ${other.length ? `<p class="muted">Other things they show that your site doesn't mention.</p>` : ""}
       ${gapList(other, "Nothing else: your site shows everything else your competitors do.")}
     </section>
 
@@ -2047,20 +2098,21 @@ function renderCheck(r) {
       <h2 id="chkImprove">What to improve first</h2>
       ${
         r.improvements.length
-          ? `<ol class="imp-list">${r.improvements
+          ? `<ol class="rows imp-list">${r.improvements
               .map(
-                (i, n) => `<li class="imp-card">
-          <span class="build-num">${String(n + 1).padStart(2, "0")}</span>
+                (i, n) => `<li>
+          <span class="row-num" aria-hidden="true">${n + 1}</span>
           <div class="imp-body">
             <h3>${esc(i.title)}${aiChip(i.ai)}</h3>
             <p>${esc(i.why)}</p>
             ${i.steps.length ? `<ul class="imp-steps">${i.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>` : ""}
-            <div class="imp-meta"><span class="chip-svc impact-${esc(i.impact)}">${IMPACT[i.impact] ?? esc(i.impact)}</span><span class="chip-svc">${EFFORT[i.effort] ?? esc(i.effort)}</span><span class="hint">About: ${esc(i.capability)}</span></div>
+            ${i.title.toLowerCase().includes(i.capability.toLowerCase()) ? "" : `<p class="hint">About: ${esc(i.capability)}</p>`}
           </div>
+          <div class="imp-meta"><span class="badge impact-${esc(i.impact)}">${IMPACT[i.impact] ?? esc(i.impact)}</span><span class="hint">${EFFORT[i.effort] ?? esc(i.effort)}</span></div>
         </li>`,
               )
               .join("")}</ol>`
-          : `<div class="panel check-empty">${icon("check")}<span>Nothing urgent to improve against these competitors.</span></div>`
+          : `<div class="check-empty">${icon("check")}<span>Nothing urgent to improve against these competitors.</span></div>`
       }
     </section>
 
@@ -2068,14 +2120,14 @@ function renderCheck(r) {
       <h2 id="chkLead">Where you lead</h2>
       ${
         r.leads.length
-          ? `<ul class="lead-list">${r.leads
+          ? `<ul class="rows gap-list">${r.leads
               .map(
-                (l) => `<li class="panel lead-card"><div class="gap-head"><strong>${esc(l.capability)}</strong>${aiChip(l.ai)}</div>
+                (l) => `<li><h3>${esc(l.capability)}${aiChip(l.ai)}</h3>
             <span class="hint">${l.others === 0 ? "No competitor shows this" : `Only ${plural(l.others, "competitor")} ${l.others === 1 ? "shows" : "show"} this`}</span>
             ${srcA(l.source, "Your page")}</li>`,
               )
               .join("")}</ul>`
-          : `<div class="panel check-empty"><span>Nothing you show is rare among these competitors yet.</span></div>`
+          : `<div class="check-empty"><span>Nothing you show is rare among these competitors yet.</span></div>`
       }
     </section>
 
@@ -2084,7 +2136,7 @@ function renderCheck(r) {
         ? `<section class="check-section" aria-labelledby="chkVerified">
       <h2 id="chkVerified">Double-checked on your site</h2>
       <p class="muted">Before reporting a gap, we searched for it on your own site. These turned out to be there, so they are not counted as gaps:</p>
-      <ul class="verified-list">${found
+      <ul class="rows verified-list">${found
         .map((v) => `<li>${icon("check")}<span><strong>${esc(v.capability)}</strong>${v.quote ? ` “${esc(v.quote)}”` : ""}</span>${srcA(v.source, "Your page")}</li>`)
         .join("")}</ul>
     </section>`
@@ -2132,6 +2184,7 @@ function renderCheck(r) {
       </div>
     </footer>`;
   hydrateIcons($("#checkBody"));
+  grow($$("#checkBody .gap-bar i"));
 }
 
 $("#checkBody").addEventListener("click", (e) => {
@@ -2422,6 +2475,14 @@ document.addEventListener("keydown", (e) => {
 // ---------------------------------------------------------------- boot
 hydrateIcons();
 renderTags();
+// Show the page the link points to while its data loads, not the home page.
+{
+  const r = parseHash(location.hash);
+  if (r.view === "home") setHomeMode(r.mode ?? "map");
+  showView(`${r.view}View`);
+  if (r.view === "map") $("#mapView").classList.add("loading");
+  if (r.view === "maps") $("#mapList").innerHTML = '<div class="skeleton sk-card"></div>'.repeat(3);
+}
 (async () => {
   try {
     const [info] = await Promise.all([api("/api/info"), loadMaps(), loadJobs(), loadChecks()]);
@@ -2431,9 +2492,11 @@ renderTags();
     renderEstimate();
     renderCheckEstimate();
     renderSidebar();
+    $("#homeView").classList.remove("booting");
     // Reattach to a job that is still running (e.g. after a page reload).
     route();
   } catch (err) {
+    $("#homeView").classList.remove("booting");
     toast(`Could not reach the server: ${err.message}`, { error: true });
   }
 })();

@@ -8,6 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { renderFromYaml } from "../dist/pipeline/generate.js";
 import { writeShare, writeShareSettings } from "../dist/share/share.js";
+import { hue, letter } from "../ui/atlas.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = path.join(root, "site");
@@ -50,30 +51,30 @@ for (const slug of slugs) {
 }
 
 // 2. The landing page, with the example cards, a piece of a real map and one real company filled in.
-// The same category colours as the app.
-const HUES = ["#2f5bd8", "#c2410c", "#0f7b4f", "#8b2fb8", "#0b7285", "#be185d", "#8a6100", "#5b4be0", "#4d6b1a", "#a8322a", "#1d6a96", "#74508f"];
+// Same card as "My maps" in the app: the three biggest categories, then the rest as one.
 const cards = examples
-  .map(
-    (e) => `<a class="ex-card" href="/#/map/${e.slug}">
-          <span class="mini" aria-hidden="true">${e.map.categories
-            .map((c, i) => `<span style="--hue:${HUES[i % HUES.length]};--n:${Math.max(c.companies.length, 2)}"><b>${esc(c.name)}</b><span>${"<i></i>".repeat(c.companies.length)}</span></span>`)
-            .join("")}</span>
+  .map((e) => {
+    const sizes = e.map.categories.map((c) => ({ name: c.name, count: c.companies.length })).filter((c) => c.count).sort((a, b) => b.count - a.count);
+    const rest = sizes.slice(3);
+    const parts = sizes.slice(0, 3);
+    if (rest.length) parts.push({ name: `${rest.length} more ${rest.length === 1 ? "category" : "categories"}`, count: rest.reduce((n, c) => n + c.count, 0) });
+    return `<a class="ex-card" href="/#/map/${e.slug}">
           <h3>${esc(e.title)}</h3>
-          <p>${nf.format(e.companies)} companies in ${e.categories} categories</p>
-        </a>`,
-  )
+          <p>${nf.format(e.companies)} companies</p>
+          <div class="share-bar" aria-hidden="true">${parts.map((c) => `<i style="flex-grow:${c.count}"></i>`).join("")}</div>
+          <ul class="share-list">${parts.map((c) => `<li><span>${esc(c.name)}</span><b>${nf.format(c.count)}</b></li>`).join("")}</ul>
+        </a>`;
+  })
   .join("\n        ");
 const total = examples.reduce((n, e) => n + e.companies, 0);
 const hero = examples.find((e) => e.slug === "vector-databases") ?? examples[0];
 
-const initials = (n) => n.replace(/[^\p{L}\p{N} ]/gu, "").slice(0, 2).toUpperCase();
-const shown = (hero?.map.categories ?? []).slice(0, 4);
-const board = shown
-  .map((c, i) => {
-    const tiles = c.companies.slice(0, 9).map((co) => `<span class="tile"><b aria-hidden="true">${esc(initials(co.name))}</b><span>${esc(co.name)}</span></span>`);
-    return `<span class="block" style="--hue:${HUES[i % HUES.length]};--n:${Math.max(4, c.companies.length)}"><span class="block-head"><span>${esc(c.name)}</span><span>${c.companies.length}</span></span><span class="tiles">${tiles.join("")}</span></span>`;
-  })
-  .join("");
+const shown = hero?.map.categories ?? [];
+// The landing page draws the same moving atlas as the app, from this data.
+const ordered = hero ? [hero, ...examples.filter((e) => e !== hero)] : [];
+const atlasData = JSON.stringify(
+  ordered.map((e) => ({ slug: e.slug, title: e.title, companies: e.companies, categories: e.map.categories.map((c) => ({ name: c.name, companies: c.companies.map((co) => ({ name: co.name, domain: co.domain, pricing: co.pricing.value, audience: co.audience.value, open_source: co.openSource.value })) })) })),
+).replaceAll("<", "\\u003c");
 
 /** One company with every fact stated, as it appears in the map. */
 function factCard() {
@@ -82,8 +83,8 @@ function factCard() {
     const co = cat.companies.find((c) => known(c.pricing) && known(c.audience) && known(c.description) && new Set([c.pricing.source, c.description.source]).size > 1);
     if (!co) continue;
     const row = (k, f) => `<div><dt>${k}</dt><dd>${esc(f.value[0].toUpperCase() + f.value.slice(1))}<a href="${esc(f.source)}" target="_blank" rel="noopener nofollow">${esc(f.source.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""))}</a></dd></div>`;
-    return `<figure class="card" style="--hue:${HUES[i % HUES.length]}">
-          <div class="fact-head"><b aria-hidden="true">${esc(initials(co.name))}</b><div><h3>${esc(co.name)}</h3><span>${esc(cat.name)}</span></div></div>
+    return `<figure class="card" style="--hue:${hue(i)}">
+          <div class="fact-head"><b aria-hidden="true">${esc(letter(co.name))}</b><div><h3>${esc(co.name)}</h3><span>${esc(cat.name)}</span></div></div>
           <dl class="facts">${row("What it does", co.description)}${row("Pricing", co.pricing)}${row("Audience", co.audience)}</dl>
           <figcaption>From the real ${esc(hero.title.toLowerCase())} map</figcaption>
         </figure>`;
@@ -96,8 +97,8 @@ html = html
   .replace("<!-- EXAMPLES -->", cards || '<p class="muted">Example maps appear here once site/examples has a map.yaml.</p>')
   .replaceAll("{{EXAMPLE_COMPANIES}}", nf.format(total))
   .replaceAll("{{EXAMPLE_COUNT}}", String(examples.length))
-  .replace("{{HERO_FACTS}}", hero ? `${hero.companies} companies in ${hero.categories} categories` : "")
-  .replace("{{HERO_BOARD}}", () => `<span class="board">${board}</span>`)
+  .replace("{{ATLAS_TABS}}", () => ordered.map((e, i) => `<button type="button" data-i="${i}" aria-pressed="${i === 0}">${esc(e.title)}</button>`).join(""))
+  .replace("{{ATLAS_DATA}}", () => atlasData)
   .replace("{{FACT_CARD}}", factCard)
   .replaceAll("{{SITE_URL}}", siteUrl);
 if (!hero) html = html.replace(/<!-- HERO_SHOT -->[\s\S]*?<!-- \/HERO_SHOT -->/, "");

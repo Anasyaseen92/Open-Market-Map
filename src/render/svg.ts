@@ -2,7 +2,7 @@ import type { MarketMap, Theme } from "../types.js";
 import { layoutPoster, POSTER, type CategoryBox, type ChipBox } from "./layout.js";
 
 /**
- * Poster palette. Deliberately neutral: white cards, hairline borders, one blue accent for the
+ * Poster palette. Deliberately neutral: white cards, hairline borders, one green accent for the
  * category numbers. Identity is carried by the category name and number, never by colour alone.
  */
 export const THEMES: Record<
@@ -36,8 +36,8 @@ export const THEMES: Record<
     tileBorder: "#E3E6EB",
     mono: "#F1F3F6",
     monoText: "#4A5361",
-    accent: "#4F46E5",
-    accentSoft: "#EEF0FE",
+    accent: "#0F7A52",
+    accentSoft: "#EDF6F1",
     good: "#12A150",
   },
   dark: {
@@ -52,8 +52,8 @@ export const THEMES: Record<
     tileBorder: "#2D333D",
     mono: "#252A33",
     monoText: "#C9CFD8",
-    accent: "#8B93F8",
-    accentSoft: "#24264A",
+    accent: "#6FC3A0",
+    accentSoft: "#16352A",
     good: "#3CCB7F",
   },
 };
