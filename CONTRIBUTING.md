@@ -81,6 +81,23 @@ These are what make the maps trustworthy. Please keep them in any change.
 5. **The server only listens on `127.0.0.1`.** Your maps and keys stay on your machine.
 6. **The UI has no build step.** It's plain JavaScript in `ui/app.js`, so keep it dependency-free.
 
+### The hosted app
+
+On Vercel, `/` is the app from `ui/`, `/welcome` is the landing page, and `api/index.js` runs the API (`src/server/hosted.ts`). Visitors get a private workspace stored in Redis. To set it up:
+
+1. In the Vercel project, open Storage and connect an Upstash Redis database. It adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` (`UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` also work).
+2. Add `OLOSTEP_API_KEY` and `ANTHROPIC_API_KEY` under Settings, Environment Variables.
+3. Redeploy.
+
+Without Redis or a key, visitors can still explore the example maps, but live runs stay off, because they could not be counted.
+
+| Variable | Default | |
+| --- | --- | --- |
+| `FREE_RUNS_PER_VISITOR` | 3 | Live runs per visitor per day, counted by IP address |
+| `FREE_RUNS_PER_DAY` | 10 | Live runs per day for all visitors together: your cost ceiling. 0 turns them off |
+| `FREE_RUN_MAX_COMPANIES` | 25 | Largest map a visitor can make |
+| `OMM_FAKE` | | Set to `1` to use made-up data and no keys |
+
 ### The website
 
 The public site is built from `site/` with `npm run build && npm run site`, which writes `public/`. Each example in `site/examples/<name>/` is only a `map.yaml`; the poster, CSV and interactive page are drawn from it during the build, with no API calls. To add an example, copy a map's `map.yaml` into a new folder there.

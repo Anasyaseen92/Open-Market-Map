@@ -56,6 +56,12 @@ const ICONS = {
   crowded: '<path d="M12 4 3 20h18L12 4zM12 10v4M12 17v.01"/>',
   thin: '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>',
   share: '<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 13.2 7.6 4.1M15.8 6.7l-7.6 4.1"/>',
+  grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  compare: '<path d="M5 20V11M12 20V4M19 20v-6"/>',
+  folder: '<path d="M4 18V6a1 1 0 0 1 1-1h5l2 2.5h7a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.01"/>',
+  left: '<path d="m14 6-6 6 6 6"/>',
+  right: '<path d="m10 6 6 6-6 6"/>',
   copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
 };
 const icon = (name) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] ?? ""}</svg>`;
@@ -104,7 +110,7 @@ const state = {
   data: null, // server copy {map, stats, run, gaps}
   draft: null, // edited copy of map (yaml shape)
   dirty: 0,
-  tab: "poster",
+  tab: "map",
   sort: { key: null, dir: 1 },
   tags: [],
   job: null, // job followed on the home view
@@ -283,6 +289,8 @@ function route() {
 function showView(id) {
   for (const v of ["homeView", "mapsView", "mapView", "aboutView", "checkView"]) $(`#${v}`).classList.toggle("hidden", v !== id);
   markNav(id === "mapsView" || id === "mapView" ? "maps" : id === "aboutView" ? "about" : id === "checkView" ? "check" : state.homeMode === "check" ? "check" : "home");
+  $("#newMapBtn").classList.toggle("hidden", id === "homeView");
+  closeDrawer();
   $("#main").scrollTop = 0;
   window.scrollTo(0, 0);
 }
@@ -304,7 +312,9 @@ async function loadJobs() {
 }
 function mapCard(m) {
   return `<a class="map-card" href="#/map/${m.slug}">
-    <div class="map-card-thumb">${m.error ? "" : `<img src="/api/maps/${m.slug}/map.png?v=${encodeURIComponent(m.updatedAt)}" alt="" loading="lazy" onerror="this.remove()" />`}</div>
+    <div class="map-card-thumb" aria-hidden="true">${(m.sizes ?? [])
+      .map((c, i) => `<div class="mini-block" style="--hue:${hue(i)};--n:${Math.max(c.count, 2)}"><b>${esc(c.name)}</b><span>${"<i></i>".repeat(c.count)}</span></div>`)
+      .join("")}</div>
     <div class="map-card-body">
       <div class="map-card-title">${esc(m.query || m.title)}</div>
       <div class="map-card-meta">${
@@ -326,7 +336,7 @@ function renderSidebar() {
   // Maps page grid.
   const q = $("#mapSearch").value.trim().toLowerCase();
   const maps = state.maps.filter((m) => !q || `${m.title} ${m.query}`.toLowerCase().includes(q));
-  $("#mapsSub").textContent = state.maps.length ? `${plural(state.maps.length, "map")} saved in your maps folder` : "";
+  $("#mapsSub").textContent = state.maps.length ? state.info?.hosted ? `Example maps and your own. Yours are private to this browser and kept for ${state.info.hosted.keepDays} days.` : `${plural(state.maps.length, "map")} saved in your maps folder` : "";
   $("#mapList").innerHTML = maps.length
     ? maps.map(mapCard).join("")
     : `<div class="empty empty-wide"><strong>${state.maps.length ? "No maps match your search" : "No maps yet"}</strong>${
@@ -346,6 +356,29 @@ function renderEnv() {
   if (!info) return;
   // Only demo mode needs a visible notice; live use needs no badge.
   $("#demoBanner").classList.toggle("hidden", !info.fake);
+  const h = info.hosted;
+  $("#hostedBanner").classList.toggle("hidden", !h || h.live);
+  if (!h) return;
+  // On the public site a run has a size limit: offer only the sizes it accepts.
+  for (const [sel, max] of [["#max", h.maxCompanies], ["#checkCount", h.maxCompetitors]]) {
+    const el = $(sel);
+    for (const opt of [...el.options]) if (Number(opt.value) > max) opt.remove();
+    el.value = el.options[el.options.length - 1].value;
+  }
+  form.querySelector('[name="depth"][value="20"]').closest("label").remove();
+}
+/** The public site: how many free live runs this visitor has left today. */
+function runsLeftHtml(time) {
+  const h = state.info.hosted;
+  if (!h.live) return "<span>Live runs are not switched on yet.</span>";
+  if (!h.left) return "<span>No free live runs left today. They reset at midnight UTC.</span>";
+  return `<span><b>${h.left} of ${h.perVisitor}</b> free live runs left today</span><span><b>${time}</b></span>`;
+}
+async function refreshRunsLeft() {
+  if (!state.info?.hosted) return;
+  state.info = await api("/api/info").catch(() => state.info);
+  renderEstimate();
+  renderCheckEstimate();
 }
 
 // ---------------------------------------------------------------- about
@@ -359,6 +392,17 @@ function showAbout() {
 function renderAbout() {
   const info = state.info;
   if (!info) return;
+  if (info.hosted) {
+    const h = info.hosted;
+    const mode = info.fake ? "Demo: made-up companies, no API calls" : h.live ? "Live web" : "Example maps only";
+    $("#aboutSetup").innerHTML = [
+      ["Mode", mode],
+      ["Free live runs", `${h.perVisitor} per visitor per day (${h.left} left today). Making a map, refreshing one, checking a company and "Where do I fit?" each use one.`],
+      ["Largest map", `${h.maxCompanies} companies here, 150 when you run it yourself`],
+      ["Your maps", `Private to this browser and kept for ${h.keepDays} days`],
+    ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
+    return;
+  }
   const status = (ok, yes, no) => `<span class="about-status ${ok ? "ok" : "missing"}">${icon(ok ? "check" : "alert")}${ok ? yes : no}</span>`;
   const rows = [
     ["Mode", info.fake ? '<span class="about-status demo">Demo: made-up companies, no API calls</span>' : status(true, "Live web", "")],
@@ -387,18 +431,42 @@ function renderRecent() {
   const maps = state.maps.filter((m) => !m.error);
   $("#recentWrap").classList.toggle("hidden", maps.length < 2 || state.homeMode === "check");
   $("#recentGrid").innerHTML = maps.slice(1, 4).map(mapCard).join("");
-  // The side panel previews the latest map; with none yet it keeps the example layout.
-  const latest = maps[0];
-  if (!latest) return;
-  $("#previewLabel").textContent = `Latest map · ${latest.query || latest.title}`;
+  renderShowcase(maps[0]);
+}
+
+/** Drawn on the home page before any map exists: real companies, clearly labelled as an example. */
+const EXAMPLE_MAP = {
+  categories: [
+    ["Purpose-built vector databases", ["Pinecone", "Qdrant", "Weaviate", "Milvus", "Chroma", "Vespa"], [1, 2, 3, 4, 5]],
+    ["Databases with vector search", ["Redis", "MongoDB", "Elastic", "SingleStore"], []],
+    ["Postgres-based", ["pgvector", "Supabase", "Neon", "Timescale"], [0, 1, 2]],
+    ["Libraries", ["Faiss", "Annoy", "ScaNN"], [0, 1, 2]],
+  ].map(([name, names, oss]) => ({ name, companies: names.map((n, i) => ({ name: n, domain: n, confidence: 1, open_source: oss.includes(i) ? "yes" : "no" })) })),
+};
+let showcaseKey = null;
+/** The home page shows the newest map, drawn live in the same way as the map view. */
+async function renderShowcase(latest) {
+  const key = latest ? `${latest.slug}:${latest.updatedAt}` : "example";
+  if (key === showcaseKey) return;
+  showcaseKey = key;
+  let map = EXAMPLE_MAP;
+  if (latest) {
+    try {
+      map = (await api(`/api/maps/${latest.slug}`)).map;
+    } catch {
+      map = null;
+    }
+    if (key !== showcaseKey) return;
+  }
   const link = $("#previewLink");
-  link.href = `#/map/${latest.slug}`;
-  link.classList.remove("hidden");
-  $("#previewBody").innerHTML = `<a href="#/map/${latest.slug}" class="preview-img"><img src="/api/maps/${latest.slug}/map.png?v=${encodeURIComponent(latest.updatedAt)}" alt="Poster of the ${esc(latest.query || latest.title)} market map" /></a>`;
-  $("#previewFacts").innerHTML = `
-    <div><dt>Companies</dt><dd>${nf.format(latest.companies)}</dd></div>
-    <div><dt>Categories</dt><dd>${nf.format(latest.categories)}</dd></div>
-    <div><dt>Updated</dt><dd>${esc(fmtAgo(latest.updatedAt))}</dd></div>`;
+  link.classList.toggle("hidden", !latest);
+  $("#previewLabel").textContent = latest ? `Latest map: ${latest.query || latest.title}` : "Example map: vector databases";
+  $("#previewFacts").textContent = latest
+    ? `${plural(latest.companies, "company", "companies")} in ${plural(latest.categories, "category", "categories")}, updated ${fmtAgo(latest.updatedAt)}`
+    : "This is what you get. Yours will have a source for every fact.";
+  if (latest) link.href = `#/map/${latest.slug}`;
+  const board = map ? `<div class="board">${boardHtml(map.categories, { interactive: false })}</div>` : `<div class="empty">Could not read this map.</div>`;
+  $("#previewBody").innerHTML = latest ? `<a class="showcase-link" href="#/map/${latest.slug}" aria-label="Open the ${esc(latest.query || latest.title)} map">${board}</a>` : board;
 }
 
 const form = $("#genForm");
@@ -470,6 +538,7 @@ function renderEstimate() {
   }
   const { credits, secs } = estimate(v);
   const mins = secs < 90 ? "about 1 min" : `about ${Math.round(secs / 60)} min`;
+  if (state.info?.hosted) return void ($("#estimate").innerHTML = runsLeftHtml(mins));
   $("#estimate").innerHTML = `<span>Estimated <b>~${nf.format(Math.round(credits / 10) * 10)}</b> Olostep credits</span><span><b>${mins}</b></span>`;
 }
 
@@ -531,10 +600,11 @@ form.addEventListener("submit", async (e) => {
   btn.disabled = true;
   try {
     const { jobId, slug } = await api("/api/jobs", { method: "POST", body: JSON.stringify(body) });
+    refreshRunsLeft();
     followJob({ id: jobId, slug, query: body.query, kind: "generate", startedAt: new Date().toISOString() });
   } catch (err) {
     if (err.status === 409 && err.body?.jobId) {
-      toast("A map for this market is already being generated. Showing its progress.");
+      toast(state.info?.hosted ? err.message : "A map for this market is already being generated. Showing its progress.");
       const j = state.jobs.find((x) => x.id === err.body.jobId);
       followJob(j ?? { id: err.body.jobId, slug: "", query: body.query, kind: "generate", startedAt: new Date().toISOString() });
     } else toast(err.message, { error: true });
@@ -581,6 +651,9 @@ function followJob(job) {
   let current = -1;
   const es = new EventSource(`/api/jobs/${job.id}/events`);
   jobSource = es;
+  let drops = 0;
+  // A reconnected stream replays every event from the start.
+  es.onopen = () => ($("#jobLog").textContent = "");
   es.onmessage = (msg) => {
     const ev = JSON.parse(msg.data);
     const log = $("#jobLog");
@@ -607,8 +680,13 @@ function followJob(job) {
   es.onerror = () => {
     // The server closes the stream after done/error; a drop while running means the server went away.
     if (state.job?.id === job.id && !panel.classList.contains("finished") && !panel.classList.contains("failed")) {
+      const hosted = !!state.info?.hosted;
+      // On the public site the run carries on without us, so let the browser reconnect.
+      if (hosted && es.readyState !== EventSource.CLOSED && ++drops < 6) return;
       es.close();
-      failJob(job, { message: "Lost connection to the local server. Check that it is still running, then reload." });
+      failJob(job, {
+        message: hosted ? "Lost connection. Your run may still finish: reload the page to check." : "Lost connection to the local server. Check that it is still running, then reload.",
+      });
     }
   };
 }
@@ -624,6 +702,7 @@ function endJob(job, status) {
   clearInterval(jobTimer);
   const sj = state.jobs.find((j) => j.id === job.id);
   if (sj) sj.status = status;
+  refreshRunsLeft();
   renderSidebar();
 }
 function finishJob(job, ev) {
@@ -687,6 +766,10 @@ async function openMap(slug, tab) {
   if (state.slug !== slug || !state.data) {
     if (state.slug !== slug) {
       $("#poster").innerHTML = '<div class="skeleton"></div>';
+      state.tab = "map";
+      board.find = "";
+      board.pill = null;
+      $("#boardFind").value = "";
     }
     try {
       state.data = await api(`/api/maps/${slug}`);
@@ -703,6 +786,7 @@ async function openMap(slug, tab) {
     resetDraft();
   }
   showView("mapView");
+  if (tab === "run") tab = "build"; // run details moved into "How it was built"
   switchTab(tab && $(`[data-panel="${tab}"]`) ? tab : state.tab);
   renderSidebar();
   renderHeader();
@@ -739,7 +823,7 @@ function renderHeader() {
     `<span>Generated ${fmtDate(m.generated_at)}</span>`,
   ];
   if (m.refreshed_at) parts.push(`<span>Refreshed ${fmtDate(m.refreshed_at)}</span>`);
-  if (low) parts.push(`<span class="badge badge-warn">${plural(low, "low-confidence placement")}</span>`);
+  if (low) parts.push(`<button type="button" class="badge badge-warn badge-btn" data-review>${plural(low, "placement")} to review</button>`);
   if (state.data.run?.fake) parts.push(`<span class="badge badge-warn">Demo data</span>`);
   $("#mapMeta").innerHTML = parts.join("");
   $("#dlMenu").innerHTML = FILES.map(
@@ -758,6 +842,7 @@ function renderPoster() {
 }
 
 function renderAll() {
+  renderBoard();
   renderCompanies();
   renderCategories();
   renderGaps();
@@ -772,6 +857,7 @@ function renderCounts() {
 }
 
 function switchTab(tab) {
+  if (tab !== state.tab) closeDrawer();
   state.tab = tab;
   $$("#tabs [role=tab]").forEach((b) => {
     const on = b.dataset.tab === tab;
@@ -779,6 +865,10 @@ function switchTab(tab) {
     b.tabIndex = on ? 0 : -1;
   });
   $$(".tab-panel").forEach((p) => p.classList.toggle("hidden", p.dataset.panel !== tab));
+  // On a phone the tab row scrolls sideways: bring the open tab into view.
+  const row = $("#tabs");
+  const on = $("#tabs [aria-selected='true']");
+  if (on) row.scrollLeft = on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
 }
 $("#tabs").addEventListener("click", (e) => {
   const b = e.target.closest("[data-tab]");
@@ -794,6 +884,248 @@ $("#tabs").addEventListener("keydown", (e) => {
   const next = tabs[(i + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
   next.click();
   next.focus();
+});
+
+// ---------------------------------------------------------------- the map itself
+/** One hue per category, used for that category everywhere: map, table, details and gap chart. */
+const HUES = ["#2f5bd8", "#c2410c", "#0f7b4f", "#8b2fb8", "#0b7285", "#be185d", "#8a6100", "#5b4be0", "#4d6b1a", "#a8322a", "#1d6a96", "#74508f"];
+const hue = (i) => HUES[((i % HUES.length) + HUES.length) % HUES.length];
+const hueOf = (name) => hue(state.draft.categories.findIndex((c) => c.name === name));
+
+const board = { find: "", pill: null };
+const PILLS = [
+  { key: "oss", label: "Open source", test: (co) => co.open_source === "yes" },
+  { key: "free", label: "Free to start", test: (co) => ["free", "freemium", "open-source"].includes(co.pricing) },
+  { key: "sales", label: "Contact sales", test: (co) => co.pricing === "contact-sales" },
+  { key: "review", label: "To review", test: (co) => co.confidence < LOW_CONF },
+];
+
+/** Category blocks sized by how many companies they hold. */
+function boardHtml(categories, { interactive = true, match = null } = {}) {
+  return categories
+    .map((c, i) => {
+      const n = c.companies.length;
+      const tiles = c.companies
+        .map((co) => {
+          const cls = ["tile", co.confidence < LOW_CONF && "low", co.unreadable && "faded", match && !match(co) && "dim"].filter(Boolean).join(" ");
+          const notes = [co.open_source === "yes" && "open source", co.confidence < LOW_CONF && "placement to review"].filter(Boolean).join(", ");
+          const body = `<span class="tile-mark" aria-hidden="true">${esc(initials(co.name))}</span><span class="tile-name">${esc(co.name)}</span>${co.open_source === "yes" ? '<i class="oss" aria-hidden="true"></i>' : ""}`;
+          return interactive
+            ? `<button type="button" class="${cls}" draggable="true" data-domain="${esc(co.domain)}" title="${esc(co.description || co.name)}" aria-label="${esc(co.name)}${notes ? `, ${notes}` : ""}">${body}</button>`
+            : `<span class="${cls}">${body}</span>`;
+        })
+        .join("");
+      return `<section class="block" style="--hue:${hue(i)};--n:${Math.max(n, 2)}" data-cat="${i}" aria-label="${esc(c.name)}">
+        <header class="block-head"><h3 title="${esc(c.description || c.name)}">${esc(c.name)}</h3><span class="num">${nf.format(n)}</span></header>
+        <div class="tiles">${tiles || `<span class="block-empty">${interactive ? "Drop a company here" : "Empty"}</span>`}</div>
+      </section>`;
+    })
+    .join("");
+}
+
+function boardMatch() {
+  const q = board.find.trim().toLowerCase();
+  const pill = PILLS.find((p) => p.key === board.pill);
+  if (!q && !pill) return null;
+  return (co) =>
+    (!q || `${co.name} ${co.domain} ${co.description} ${co.audience} ${co.product_type}`.toLowerCase().includes(q)) && (!pill || pill.test(co));
+}
+function renderBoard() {
+  const all = allCompanies();
+  const match = boardMatch();
+  $("#board").innerHTML = state.draft.categories.length
+    ? boardHtml(state.draft.categories, { match })
+    : `<div class="empty"><strong>No categories yet</strong>Add one in the Categories tab.</div>`;
+  $("#boardPills").innerHTML = PILLS.map((p) => {
+    const n = all.filter(({ co }) => p.test(co)).length;
+    return n ? `<button type="button" class="pill" data-pill="${p.key}" aria-pressed="${board.pill === p.key}">${p.label}<span class="num">${nf.format(n)}</span></button>` : "";
+  }).join("");
+  $("#boardCount").textContent = match ? `${nf.format(all.filter(({ co }) => match(co)).length)} of ${nf.format(all.length)} highlighted` : "";
+  markOpenTile();
+}
+const markOpenTile = () => $$("#board .tile").forEach((t) => t.classList.toggle("open", t.dataset.domain === drawer.domain));
+
+$("#boardFind").addEventListener("input", (e) => {
+  board.find = e.target.value;
+  renderBoard();
+});
+$("#boardFind").addEventListener("keydown", (e) => {
+  if (e.key !== "Enter") return;
+  const first = $("#board .tile:not(.dim)");
+  if (first && board.find.trim()) openDrawer(first.dataset.domain);
+});
+$("#boardPills").addEventListener("click", (e) => {
+  const key = e.target.closest("[data-pill]")?.dataset.pill;
+  if (!key) return;
+  board.pill = board.pill === key ? null : key;
+  renderBoard();
+  $(`[data-pill="${key}"]`)?.focus();
+});
+$("#mapMeta").addEventListener("click", (e) => {
+  if (!e.target.closest("[data-review]")) return;
+  board.pill = "review";
+  renderBoard();
+  $('[data-tab="map"]').click();
+});
+$("#board").addEventListener("click", (e) => {
+  const t = e.target.closest(".tile");
+  if (t) openDrawer(t.dataset.domain);
+});
+
+/** Moves a company to another category. A person chose it, so the placement becomes certain. */
+function moveCompany(domain, catName) {
+  const hit = findCompany(domain);
+  const to = state.draft.categories.find((c) => c.name === catName);
+  if (!hit || !to || to === hit.cat) return false;
+  const before = structuredClone(state.draft);
+  const dirtyBefore = state.dirty;
+  hit.cat.companies.splice(hit.i, 1);
+  hit.co.confidence = 1;
+  to.companies.push(hit.co);
+  afterEdit();
+  toast(`Moved ${hit.co.name} to ${to.name}`, { action: { label: "Undo", run: () => restoreDraft(before, dirtyBefore) } });
+  return true;
+}
+function restoreDraft(before, dirty) {
+  state.draft = before;
+  setDirty(dirty);
+  renderAll();
+  refreshDrawer();
+}
+
+// Drag a company onto another category.
+let dragging = null;
+const clearDrop = () => $$("#board .block.drop").forEach((b) => b.classList.remove("drop"));
+$("#board").addEventListener("dragstart", (e) => {
+  const t = e.target.closest?.(".tile");
+  if (!t) return;
+  dragging = t.dataset.domain;
+  e.dataTransfer.effectAllowed = "move";
+  e.dataTransfer.setData("text/plain", dragging);
+  t.classList.add("dragging");
+});
+$("#board").addEventListener("dragover", (e) => {
+  const b = dragging && e.target.closest(".block");
+  if (!b) return;
+  e.preventDefault();
+  if (b.classList.contains("drop")) return;
+  clearDrop();
+  b.classList.add("drop");
+});
+$("#board").addEventListener("drop", (e) => {
+  const b = dragging && e.target.closest(".block");
+  if (!b) return;
+  e.preventDefault();
+  const domain = dragging;
+  dragging = null;
+  clearDrop();
+  moveCompany(domain, state.draft.categories[Number(b.dataset.cat)].name);
+});
+$("#board").addEventListener("dragend", () => {
+  dragging = null;
+  clearDrop();
+  $$("#board .dragging").forEach((t) => t.classList.remove("dragging"));
+});
+
+// ---------------------------------------------------------------- company details
+const drawer = { domain: null, back: null };
+function openDrawer(domain) {
+  if (!findCompany(domain)) return;
+  if (!drawer.domain) drawer.back = domain;
+  drawer.domain = domain;
+  refreshDrawer();
+  $("#drawer").hidden = false;
+  document.body.classList.add("drawer-open");
+  $("#drawer").focus({ preventScroll: true });
+  // The map narrows to make room for the panel, so keep the open company in view.
+  $("#board .tile.open")?.scrollIntoView({ block: "nearest" });
+}
+function closeDrawer() {
+  if (!drawer.domain) return;
+  const domain = drawer.domain;
+  drawer.domain = null;
+  $("#drawer").hidden = true;
+  document.body.classList.remove("drawer-open");
+  markOpenTile();
+  // Give focus back to the company that was open.
+  const t = $$("#board .tile, #rows .co-name").find((el) => el.offsetParent && (el.dataset.domain ?? el.closest("tr")?.dataset.domain) === domain);
+  t?.focus({ preventScroll: true });
+}
+function stepDrawer(dir) {
+  const match = boardMatch();
+  let list = allCompanies().map(({ co }) => co);
+  if (match && state.tab === "map") list = list.filter(match);
+  const i = list.findIndex((co) => co.domain === drawer.domain);
+  if (list.length) openDrawer(list[(i + dir + list.length) % list.length].domain);
+}
+function refreshDrawer() {
+  if (!drawer.domain) return;
+  const hit = findCompany(drawer.domain);
+  if (!hit) return closeDrawer();
+  const { co, cat } = hit;
+  const known = (v) => v && !unknownVal(v);
+  const fact = (label, value, key) =>
+    `<div><dt>${label}</dt><dd>${known(value) ? esc(value) : '<span class="muted">Not stated</span>'}${known(value) ? srcLink(co, key) : ""}</dd></div>`;
+  const pages = co.unreadable ? [] : [...new Set(co.pages ?? [])];
+  const low = co.confidence < LOW_CONF;
+  $("#drawer").innerHTML = `
+    <div class="drawer-bar">
+      <button type="button" class="btn btn-ghost btn-icon" data-d="prev" aria-label="Previous company" title="Previous (left arrow)">${icon("left")}</button>
+      <button type="button" class="btn btn-ghost btn-icon" data-d="next" aria-label="Next company" title="Next (right arrow)">${icon("right")}</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn-ghost btn-icon" data-d="close" aria-label="Close" title="Close (Esc)">${icon("x")}</button>
+    </div>
+    <div class="drawer-body" style="--hue:${hueOf(cat.name)}">
+      <header class="drawer-head">
+        <span class="tile-mark tile-mark-lg" aria-hidden="true">${esc(initials(co.name))}</span>
+        <div><h2 id="drawerTitle">${esc(co.name)}</h2><a href="${esc(co.url || `https://${co.domain}`)}" target="_blank" rel="noopener">${esc(co.domain)}</a></div>
+      </header>
+      ${co.unreadable ? "" : `<p class="drawer-desc">${esc(co.description) || '<span class="muted">No description.</span>'}${co.description ? srcLink(co, "description") : ""}</p>`}
+      ${co.unreadable ? `<p class="note note-warn">${icon("alert")}<span>This site could not be read, so its facts are missing.</span></p>` : ""}
+      <label class="field"><span>Category</span><select class="input" id="drawerCat">${state.draft.categories
+        .map((c) => `<option value="${esc(c.name)}" ${c === cat ? "selected" : ""}>${esc(c.name)}</option>`)
+        .join("")}</select></label>
+      ${
+        low
+          ? `<p class="note note-warn">${icon("alert")}<span>The app was unsure about this category (${Math.round(co.confidence * 100)}% confident).</span><button type="button" class="btn btn-sm" data-d="confirm">It's right</button></p>`
+          : ""
+      }
+      <dl class="facts">
+        ${fact("Product", co.product_type, "product_type")}
+        ${fact("Pricing", co.pricing === "unknown" ? "" : (PRICING[co.pricing] ?? co.pricing), "pricing")}
+        ${fact("Audience", co.audience, "audience")}
+        ${fact("Open source", co.open_source === "unknown" ? "" : (OSS[co.open_source] ?? co.open_source), "open_source")}
+      </dl>
+      ${
+        pages.length
+          ? `<div class="drawer-pages"><h3>Pages read</h3>${pages.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""))}</a>`).join("")}</div>`
+          : ""
+      }
+      <button type="button" class="btn btn-ghost drawer-remove" data-d="remove">${icon("trash")}Remove from map</button>
+    </div>`;
+  markOpenTile();
+}
+$("#drawer").tabIndex = -1;
+$("#drawer").addEventListener("change", (e) => {
+  if (e.target.id !== "drawerCat") return;
+  moveCompany(drawer.domain, e.target.value);
+  refreshDrawer();
+  $("#drawerCat")?.focus();
+});
+$("#drawer").addEventListener("click", (e) => {
+  const act = e.target.closest("[data-d]")?.dataset.d;
+  if (act === "close") closeDrawer();
+  else if (act === "prev") stepDrawer(-1);
+  else if (act === "next") stepDrawer(1);
+  else if (act === "remove") removeCompany(drawer.domain);
+  else if (act === "confirm") {
+    const hit = findCompany(drawer.domain);
+    if (!hit) return;
+    hit.co.confidence = 1;
+    afterEdit();
+    refreshDrawer();
+    $("#drawer").focus({ preventScroll: true });
+  }
 });
 
 // ---------------------------------------------------------------- companies
@@ -871,9 +1203,9 @@ function renderCompanies() {
       const low = co.confidence < LOW_CONF;
       const conf = Math.max(0, Math.min(1, Number(co.confidence) || 0));
       return `<tr data-domain="${esc(co.domain)}" class="${co._orig !== cat.name ? "moved" : ""}">
-        <td><div class="co"><span class="avatar" aria-hidden="true">${esc(initials(co.name))}</span><div>
-          <a class="co-name" href="${esc(co.url || `https://${co.domain}`)}" target="_blank" rel="noopener">${esc(co.name)}</a>
-          <span class="co-domain">${esc(co.domain)}</span>${tags.length ? `<div class="co-tags">${tags.join("")}</div>` : ""}</div></div></td>
+        <td><div class="co"><span class="tile-mark" style="--hue:${hueOf(cat.name)}" aria-hidden="true">${esc(initials(co.name))}</span><div>
+          <button type="button" class="co-name" data-act="open">${esc(co.name)}</button>
+          <a class="co-domain" href="${esc(co.url || `https://${co.domain}`)}" target="_blank" rel="noopener">${esc(co.domain)}</a>${tags.length ? `<div class="co-tags">${tags.join("")}</div>` : ""}</div></div></td>
         <td><select class="input cell-select cell-select-cat" data-act="move" aria-label="Category for ${esc(co.name)}">${cats
           .map((c) => `<option value="${esc(c)}" ${c === cat.name ? "selected" : ""}>${esc(c)}</option>`)
           .join("")}</select></td>
@@ -900,6 +1232,7 @@ function findCompany(domain) {
 }
 function afterEdit() {
   bump();
+  renderBoard();
   renderCompanies();
   renderCategories();
   renderCounts();
@@ -909,10 +1242,7 @@ $("#rows").addEventListener("change", (e) => {
   const hit = tr && findCompany(tr.dataset.domain);
   if (!hit) return;
   if (e.target.dataset.act === "move") {
-    const to = state.draft.categories.find((c) => c.name === e.target.value);
-    hit.cat.companies.splice(hit.i, 1);
-    hit.co.confidence = 1; // a person placed it
-    to.companies.push(hit.co);
+    return void moveCompany(hit.co.domain, e.target.value);
   } else if (e.target.dataset.act === "pricing") {
     hit.co.pricing = e.target.value;
   }
@@ -927,24 +1257,20 @@ $("#rows").addEventListener("click", (e) => {
     $("#lowOnly").checked = false;
     return renderCompanies();
   }
-  if (act !== "delete") return;
-  const hit = findCompany(e.target.closest("tr").dataset.domain);
+  const domain = e.target.closest("tr")?.dataset.domain;
+  if (act === "open") openDrawer(domain);
+  if (act === "delete") removeCompany(domain);
+});
+function removeCompany(domain) {
+  const hit = findCompany(domain);
   if (!hit) return;
   const before = structuredClone(state.draft);
   const dirtyBefore = state.dirty;
   hit.cat.companies.splice(hit.i, 1);
   afterEdit();
-  toast(`Removed ${hit.co.name}`, {
-    action: {
-      label: "Undo",
-      run: () => {
-        state.draft = before;
-        setDirty(dirtyBefore);
-        renderAll();
-      },
-    },
-  });
-});
+  refreshDrawer();
+  toast(`Removed ${hit.co.name}`, { action: { label: "Undo", run: () => restoreDraft(before, dirtyBefore) } });
+}
 // Search re-renders as you type; "change" would also fire on blur and redraw the table mid-click.
 $("#filter").addEventListener("input", renderCompanies);
 ["#catFilter", "#pricingFilter", "#lowOnly"].forEach((id) => $(id).addEventListener("change", renderCompanies));
@@ -1014,7 +1340,8 @@ function renderCategories() {
   $("#catList").innerHTML = cats.length
     ? cats
         .map(
-          (c, i) => `<div class="cat-row" data-i="${i}">
+          (c, i) => `<div class="cat-row" data-i="${i}" style="--hue:${hue(i)}">
+        <i class="cat-swatch" aria-hidden="true"></i>
         <input class="input cat-name" data-f="name" value="${esc(c.name)}" aria-label="Category name" />
         <input class="input cat-desc" data-f="description" value="${esc(c.description)}" placeholder="Add a description" aria-label="Description of ${esc(c.name)}" />
         <span class="cat-count">${nf.format(c.companies.length)}</span>
@@ -1042,6 +1369,7 @@ $("#catList").addEventListener("change", (e) => {
   }
   cat[f] = v;
   bump();
+  renderBoard();
   renderCompanies();
 });
 $("#catList").addEventListener("keydown", (e) => {
@@ -1090,7 +1418,7 @@ function renderGaps() {
           const tipHtml = `<b>${esc(s.name)}</b><br>${plural(s.count, "company", "companies")}${g ? `<div class="tt-sub">${g.text}: ${g.tip}</div>` : ""}`;
           return `<div class="bar-row" tabindex="0" data-tip="${esc(tipHtml)}" aria-label="${esc(s.name)}: ${s.count}${g ? `, ${g.text}` : ""}">
             <span class="bar-label">${esc(s.name)}</span>
-            <span class="bar-track"><span class="bar-fill" style="width:${(s.count / max) * 100}%"></span></span>
+            <span class="bar-track"><span class="bar-fill" style="width:${(s.count / max) * 100}%;background:${hue(state.data.map.categories.findIndex((c) => c.name === s.name))}"></span></span>
             <span class="bar-value">${g ? `<span class="badge ${g.cls}">${icon(g.icon)}${g.text}</span>` : ""}${nf.format(s.count)}</span>
           </div>`;
         })
@@ -1114,10 +1442,10 @@ function markdown(md) {
       while (i < lines.length && lines[i].startsWith("|")) rows.push(lines[i++]);
       i--;
       const cells = (r) => r.split("|").slice(1, -1).map((c) => c.trim());
-      html += `<table><thead><tr>${cells(rows[0]).map((c) => `<th>${inline(c)}</th>`).join("")}</tr></thead><tbody>${rows
+      html += `<div class="prose-table"><table><thead><tr>${cells(rows[0]).map((c) => `<th>${inline(c)}</th>`).join("")}</tr></thead><tbody>${rows
         .slice(2)
         .map((r) => `<tr>${cells(r).map((c) => `<td>${inline(c)}</td>`).join("")}</tr>`)
-        .join("")}</tbody></table>`;
+        .join("")}</tbody></table></div>`;
     } else if (/^\s*[-*] /.test(l)) {
       const items = [];
       while (i < lines.length && /^\s*[-*] /.test(lines[i])) items.push(lines[i++].replace(/^\s*[-*] /, ""));
@@ -1152,12 +1480,9 @@ function renderRun() {
     $("#runInfo").innerHTML = `<div class="panel empty"><strong>No run report</strong>This map has no run.json.</div>`;
     return;
   }
-  const tokens = (r.llm?.inputTokens ?? 0) + (r.llm?.outputTokens ?? 0);
   const steps = Object.entries(r.timingsMs ?? {}).filter(([k]) => k !== "total");
   const total = r.timingsMs?.total ?? steps.reduce((n, [, v]) => n + v, 0);
   const maxStep = Math.max(1, ...steps.map(([, v]) => v));
-  const kpi = (label, value, sub) =>
-    `<div class="panel kpi"><div class="kpi-label">${label}</div><div class="kpi-value">${value}</div><div class="kpi-sub">${sub}</div></div>`;
   const counts = r.counts ?? {};
   const ids = [
     ["Searches", r.olostep?.searches ?? []],
@@ -1165,12 +1490,6 @@ function renderRun() {
   ];
   $("#runInfo").innerHTML = `
     ${r.fake ? '<p style="margin-bottom:12px"><span class="badge badge-warn">Demo data run: no API calls were made</span></p>' : ""}
-    <div class="kpis">
-      ${kpi("Total time", fmtDuration(total), `Started ${esc(fmtAgo(r.startedAt))}`)}
-      ${kpi("Olostep credits", nf.format(r.olostep?.credits ?? 0), `${plural(r.olostep?.searches?.length ?? 0, "search", "searches")} · ${plural(r.olostep?.maps ?? 0, "site map")}`)}
-      ${kpi("Claude tokens", compact.format(tokens), `${plural(r.llm?.calls ?? 0, "call")} · ${esc(r.llm?.model ?? "")}`)}
-      ${kpi("Companies", nf.format(counts.companies ?? 0), `from ${plural(counts.candidates ?? 0, "candidate")}`)}
-    </div>
     <div class="two-col">
       <section class="panel">
         <div class="panel-head"><h2>Time by step</h2><span class="hint">${fmtDuration(total)} total</span></div>
@@ -1312,6 +1631,7 @@ async function save() {
     renderHeader();
     renderPoster();
     renderAll();
+    refreshDrawer();
     loadMaps();
     toast(r.warnings?.length ? `Saved. ${r.warnings.join("; ")}` : "Saved. Poster and reports re-rendered.");
   } catch (err) {
@@ -1332,6 +1652,7 @@ $("#discardBtn").addEventListener("click", async () => {
   if (!ok) return;
   resetDraft();
   renderAll();
+  refreshDrawer();
 });
 window.addEventListener("beforeunload", (e) => {
   if (state.dirty) e.preventDefault();
@@ -1345,7 +1666,7 @@ $("#refreshBtn").addEventListener("click", async () => {
   if (state.dirty) return toast("Save or discard your changes before refreshing.", { error: true });
   const ok = await confirmDialog({
     title: "Refresh this map?",
-    body: "Searches the web again and reads any new company sites. New companies are added and companies whose sites are gone are flagged. This uses Olostep credits; your category edits are kept.",
+    body: `Searches the web again and reads any new company sites. New companies are added and companies whose sites are gone are flagged. ${state.info?.hosted ? "This uses one of your free live runs for today" : "This uses Olostep credits"}; your category edits are kept.`,
     ok: "Refresh map",
   });
   if (!ok) return;
@@ -1528,13 +1849,13 @@ const CHECK_STEPS = [
 ];
 const HOME_COPY = {
   map: {
-    title: 'New <span class="title-accent">market map</span>',
-    lede: "Name a market. Open Market Map searches the web, reads each company's site and groups them into a map where every fact links to its source.",
+    title: "Map any market",
+    lede: "Type a market. Open Market Map finds the companies, reads their sites and sorts them into a map, with a source for every fact.",
     doc: "New map",
   },
   check: {
-    title: 'Check your <span class="title-accent">company</span>',
-    lede: "Paste your website. We find the companies you compete with, read their sites and show where you're behind, especially the AI they use that you don't, and what to improve first.",
+    title: "See where your company is behind",
+    lede: "Paste your website. Open Market Map finds your competitors, reads their sites and shows what they offer that your site doesn't mention.",
     doc: "Check my company",
   },
 };
@@ -1547,33 +1868,30 @@ function setHomeMode(mode) {
   state.homeMode = mode;
   if (!$("#homeView").classList.contains("hidden")) markNav(mode === "check" ? "check" : "home");
   const check = mode === "check";
-  $$(".mode-switch [data-mode]").forEach((b) => {
-    const on = b.dataset.mode === mode;
-    b.setAttribute("aria-selected", String(on));
-    b.tabIndex = on ? 0 : -1;
-  });
   $("#genForm").classList.toggle("hidden", check);
   $("#checkForm").classList.toggle("hidden", !check);
   $("#preview").classList.toggle("hidden", check);
   $("#checkSide").classList.toggle("hidden", !check);
-  $("#homeTitle").innerHTML = HOME_COPY[mode].title; // fixed markup from HOME_COPY, never user text
+  $("#homeTitle").textContent = HOME_COPY[mode].title;
   $("#homeLede").textContent = HOME_COPY[mode].lede;
   document.title = `${HOME_COPY[mode].doc} · Open Market Map`;
   renderRecent();
   renderChecksHome();
   renderCheckEstimate();
 }
-$(".mode-switch").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-mode]");
-  if (!b || b.dataset.mode === state.homeMode) return;
-  go(b.dataset.mode === "check" ? "#/check" : "#/");
-});
-$(".mode-switch").addEventListener("keydown", (e) => {
-  if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-  const next = state.homeMode === "check" ? "map" : "check";
-  go(next === "check" ? "#/check" : "#/");
-  setTimeout(() => $(`.mode-switch [data-mode="${next}"]`).focus());
-});
+// Example rows for the check page: [capability, you, then three competitors].
+$("#demoMatrix").innerHTML = [
+  ["AI search", 0, 1, 1, 1, true],
+  ["AI assistant", 0, 1, 1, 0, true],
+  ["Public API", 1, 1, 0, 1],
+  ["Self-hosting", 1, 0, 0, 0],
+]
+  .map(([name, you, a, b, c, ai]) => {
+    const cell = (v) => (v ? `<span class="mx-yes" aria-label="Yes">${icon("check")}</span>` : '<span class="mx-no" aria-label="Not mentioned">–</span>');
+    const verdict = !you ? '<span class="badge badge-bad">Gap</span>' : a + b + c === 0 ? '<span class="badge badge-good">You lead</span>' : "";
+    return `<tr><td>${name}${ai ? '<span class="chip-ai">AI</span>' : ""} ${verdict}</td><td class="you-col">${cell(you)}</td><td>${cell(a)}</td><td>${cell(b)}</td><td>${cell(c)}</td></tr>`;
+  })
+  .join("");
 
 /** Calibrated on live checks: 8 competitors took about 90 to 120 credits and about 1.5 minutes. */
 function renderCheckEstimate() {
@@ -1584,6 +1902,7 @@ function renderCheckEstimate() {
   const n = Number($("#checkCount").value);
   const credits = 40 + n * 9;
   const secs = 60 + n * 5;
+  if (state.info?.hosted) return void ($("#checkEstimate").innerHTML = runsLeftHtml(`about ${Math.max(1, Math.round(secs / 60))} min`));
   $("#checkEstimate").innerHTML = `<span>Estimated <b>~${nf.format(Math.round(credits / 10) * 10)}</b> Olostep credits</span><span><b>about ${Math.max(1, Math.round(secs / 60))} min</b></span>`;
 }
 $("#checkCount").addEventListener("change", renderCheckEstimate);
@@ -1597,6 +1916,7 @@ $("#checkUrl").addEventListener("input", () => showCheckError(""));
 
 async function startCheck(body) {
   const { jobId, slug } = await api("/api/jobs", { method: "POST", body: JSON.stringify({ kind: "check", ...body }) });
+  refreshRunsLeft();
   followJob({ id: jobId, slug, query: slug, kind: "check", startedAt: new Date().toISOString() });
 }
 $("#checkForm").addEventListener("submit", async (e) => {
@@ -1612,7 +1932,7 @@ $("#checkForm").addEventListener("submit", async (e) => {
     await startCheck({ url, market: $("#checkMarket").value.trim(), competitors: Number($("#checkCount").value), region: $("#region").value });
   } catch (err) {
     if (err.status === 409 && err.body?.jobId) {
-      toast("That site is already being checked. Showing its progress.");
+      toast(state.info?.hosted ? err.message : "That site is already being checked. Showing its progress.");
       const j = state.jobs.find((x) => x.id === err.body.jobId);
       if (j) followJob(j);
     } else {
@@ -2020,6 +2340,7 @@ $("#fitForm").addEventListener("submit", async (e) => {
     if (slug === state.slug) showFitError(err.message);
   } finally {
     setFitBusy(false);
+    refreshRunsLeft();
   }
 });
 $("#fitUrl").addEventListener("input", () => showFitError(""));
@@ -2075,14 +2396,22 @@ document.addEventListener("keydown", (e) => {
     return;
   }
   if (e.key === "Escape") {
+    if ($("dialog[open]")) return; // the dialog closes itself
+    const menuOpen = $(".menu.open");
     closeMenus();
     tip.hidden = true;
+    if (!menuOpen) closeDrawer();
     return;
   }
   if (e.key === "/" && !isTyping(document.activeElement) && !$("#mapView").classList.contains("hidden")) {
     e.preventDefault();
-    if (state.tab !== "companies") $('[data-tab="companies"]').click();
-    $("#filter").focus();
+    if (state.tab === "companies") return $("#filter").focus();
+    if (state.tab !== "map") $('[data-tab="map"]').click();
+    $("#boardFind").focus();
+  }
+  if (drawer.domain && (e.key === "ArrowRight" || e.key === "ArrowLeft") && !isTyping(document.activeElement) && !$("dialog[open]") && !e.target.closest?.("[role=tablist]")) {
+    e.preventDefault();
+    stepDrawer(e.key === "ArrowRight" ? 1 : -1);
   }
 });
 
@@ -2096,10 +2425,12 @@ renderTags();
     renderEnv();
     if (!$("#aboutView").classList.contains("hidden")) renderAbout();
     renderEstimate();
+    renderCheckEstimate();
+    renderSidebar();
     // Reattach to a job that is still running (e.g. after a page reload).
     route();
   } catch (err) {
-    toast(`Could not reach the local server: ${err.message}`, { error: true });
+    toast(`Could not reach the server: ${err.message}`, { error: true });
   }
 })();
 setInterval(() => {

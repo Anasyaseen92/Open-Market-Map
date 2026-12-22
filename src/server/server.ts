@@ -8,7 +8,7 @@ import { mapToYamlObject, parseMapObject, readMapFile } from "../io/mapfile.js";
 import { writeOutputs } from "../output.js";
 import { generate, refresh } from "../pipeline/generate.js";
 import { buildGuide, readRun } from "../report/build.js";
-import { gapStats } from "../report/gaps.js";
+import { gapsReport, gapStats } from "../report/gaps.js";
 import { readShareSettings, SHARE_FILES, shareInfo, writeShare, writeShareSettings } from "../share/share.js";
 import { deleteFit, FIT_DIR, FIT_NAME, FitError, listFits, normalizeCompanyUrl, placeCompany, writeFit } from "../fit/fit.js";
 import { CHECK_NAME, checkMarkdown, deleteCheck, listChecks, readCheck, runCheck, writeCheck } from "../check/check.js";
@@ -18,7 +18,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 /** ui/ sits at the package root: ../../ui from src/server or dist/server. */
 const UI_DIR = path.resolve(here, "..", "..", "ui");
 
-interface Job {
+export interface Job {
   id: string;
   kind: "generate" | "refresh" | "check";
   query: string;
@@ -43,7 +43,20 @@ const MIME: Record<string, string> = {
 };
 const MAP_FILES = new Set(["map.svg", "map.png", "companies.csv", "map.yaml", "gaps.md", "run.json", "rebuild.mjs"]);
 
-export async function startServer(opts: { port: number; outDir: string; fake?: boolean; host?: string }) {
+/** What the hosted version (hosted.ts) adds: it saves files and events outside this process. */
+export interface ServerHooks {
+  /** A JSON body that was already read and checked. */
+  body?: unknown;
+  /** Runs before each JSON reply, so changes are saved by the time the browser hears about them. */
+  beforeReply?: (status: number) => Promise<void>;
+  jobId?: () => string;
+  onJob?: (job: Job, finished: Promise<void>) => Promise<void>;
+  onEvent?: (job: Job, e: ProgressEvent) => void;
+}
+
+/** The app and its API as a plain (req, res) handler. */
+export function createHandler(opts: { outDir: string; fake?: boolean; hooks?: ServerHooks }) {
+  const hooks = opts.hooks ?? {};
   const outDir = path.resolve(opts.outDir);
   fs.mkdirSync(outDir, { recursive: true });
   const jobs = new Map<string, Job>();
@@ -51,12 +64,14 @@ export async function startServer(opts: { port: number; outDir: string; fake?: b
   /** "Where do I fit?" checks in flight, by map and address, so a double click does not pay twice. */
   const fitsRunning = new Set<string>();
 
-  const json = (res: http.ServerResponse, status: number, body: unknown) => {
+  const json = async (res: http.ServerResponse, status: number, body: unknown) => {
+    await hooks.beforeReply?.(status);
     res.writeHead(status, { "Content-Type": MIME[".json"], "Cache-Control": "no-store" });
     res.end(JSON.stringify(body));
   };
   const readBody = (req: http.IncomingMessage) =>
     new Promise<unknown>((resolve, reject) => {
+      if (hooks.body !== undefined) return resolve(hooks.body);
       let data = "";
       req.on("data", (c) => {
         data += c;
@@ -80,6 +95,7 @@ export async function startServer(opts: { port: number; outDir: string; fake?: b
 
   const emit = (job: Job, e: ProgressEvent) => {
     job.events.push(e);
+    hooks.onEvent?.(job, e);
     for (const l of job.listeners) l.write(`data: ${JSON.stringify(e)}\n\n`);
     if (e.step === "done" || e.step === "error") {
       for (const l of job.listeners) l.end();
@@ -101,6 +117,7 @@ export async function startServer(opts: { port: number; outDir: string; fake?: b
             query: m.query,
             companies: m.categories.reduce((n, c) => n + c.companies.length, 0),
             categories: m.categories.length,
+            sizes: m.categories.map((c) => ({ name: c.name, count: c.companies.length })), // for the small map on each card
             updatedAt: fs.statSync(f).mtime.toISOString(),
           };
         } catch (err) {
@@ -109,7 +126,7 @@ export async function startServer(opts: { port: number; outDir: string; fake?: b
       })
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 
-  const server = http.createServer(async (req, res) => {
+  return async (req: http.IncomingMessage, res: http.ServerResponse): Promise<void> => {
     const url = new URL(req.url ?? "/", "http://localhost");
     const parts = url.pathname.split("/").filter(Boolean);
     try {
@@ -150,7 +167,7 @@ export async function startServer(opts: { port: number; outDir: string; fake?: b
             map: mapToYamlObject(m),
             stats: gapStats(m),
             run: fs.existsSync(runFile) ? JSON.parse(fs.readFileSync(runFile, "utf8")) : null,
-            gaps: fs.existsSync(gapsFile) ? fs.readFileSync(gapsFile, "utf8") : "",
+            gaps: fs.existsSync(gapsFile) ? fs.readFileSync(gapsFile, "utf8") : gapsReport(m),
           });
         }
         if (req.method === "PUT" && parts.length === 3) {
@@ -226,7 +243,12 @@ export async function startServer(opts: { port: number; outDir: string; fake?: b
           const png = /^(.+)\.png$/.exec(parts[4]);
           if (req.method === "GET" && png && FIT_NAME.test(png[1])) {
             const file = path.join(dir, FIT_DIR, parts[4]);
-            if (!fs.existsSync(file)) return json(res, 404, { error: "file not found" });
+            if (!fs.existsSync(file)) {
+              // The card is drawn from the saved result, so it can always be made again.
+              const r = listFits(dir).find((x) => x.domain === png[1]);
+              if (!r) return json(res, 404, { error: "file not found" });
+              writeFit(dir, readMapFile(path.join(dir, "map.yaml")), r);
+            }
             const headers: Record<string, string> = { "Content-Type": "image/png", "Cache-Control": "no-store" };
             if (url.searchParams.has("download")) headers["Content-Disposition"] = `attachment; filename="where-${png[1]}-fits.png"`;
             res.writeHead(200, headers);
@@ -238,6 +260,8 @@ export async function startServer(opts: { port: number; outDir: string; fake?: b
         }
         if (req.method === "GET" && parts.length === 4 && MAP_FILES.has(parts[3])) {
           const file = path.join(dir, parts[3]);
+          // Everything but the run log is drawn from map.yaml, so a missing file can be made again.
+          if (!fs.existsSync(file) && parts[3] !== "run.json") writeOutputs(dir, readMapFile(path.join(dir, "map.yaml")), { writeYaml: false });
           if (!fs.existsSync(file)) return json(res, 404, { error: "file not found" });
           const headers: Record<string, string> = { "Content-Type": MIME[path.extname(file)], "Cache-Control": "no-store" };
           if (url.searchParams.has("download")) headers["Content-Disposition"] = `attachment; filename="${parts[2]}-${parts[3]}"`;
@@ -262,10 +286,10 @@ export async function startServer(opts: { port: number; outDir: string; fake?: b
           if (running) return json(res, 409, { error: "That site is already being checked.", jobId: running.id });
           const market = typeof body.market === "string" ? body.market.trim().slice(0, 80) : "";
           const cfg = loadConfig({ query: market || "company check", outDir, fake: !!opts.fake, region: typeof body.region === "string" && body.region ? body.region : undefined });
-          const job: Job = { id: `job${++jobSeq}`, kind: "check", query: target.domain, slug: target.domain, events: [], status: "running", startedAt: new Date().toISOString(), listeners: new Set() };
+          const job: Job = { id: hooks.jobId?.() ?? `job${++jobSeq}`, kind: "check", query: target.domain, slug: target.domain, events: [], status: "running", startedAt: new Date().toISOString(), listeners: new Set() };
           jobs.set(job.id, job);
           const onProgress = (e: ProgressEvent) => emit(job, e);
-          runCheck(target.url, makeDeps(cfg, { inventSites: true }), {
+          const finished = runCheck(target.url, makeDeps(cfg, { inventSites: true }), {
             competitors: body.competitors === undefined ? undefined : Number(body.competitors),
             market: market || undefined,
             region: cfg.region,
@@ -281,6 +305,7 @@ export async function startServer(opts: { port: number; outDir: string; fake?: b
               job.status = "error";
               emit(job, { step: "error", message: err.message });
             });
+          await hooks.onJob?.(job, finished);
           return json(res, 202, { jobId: job.id, slug: job.slug });
         }
         const kind = body.kind === "refresh" ? "refresh" : "generate";
@@ -309,16 +334,17 @@ export async function startServer(opts: { port: number; outDir: string; fake?: b
         const running = [...jobs.values()].find((j) => j.status === "running" && j.slug === slugify(cfg.query));
         if (running) return json(res, 409, { error: "a job for this map is already running", jobId: running.id });
         const deps = makeDeps(cfg);
-        const job: Job = { id: `job${++jobSeq}`, kind, query, slug: slugify(cfg.query), events: [], status: "running", startedAt: new Date().toISOString(), listeners: new Set() };
+        const job: Job = { id: hooks.jobId?.() ?? `job${++jobSeq}`, kind, query, slug: slugify(cfg.query), events: [], status: "running", startedAt: new Date().toISOString(), listeners: new Set() };
         jobs.set(job.id, job);
         const onProgress = (e: ProgressEvent) => emit(job, e);
         const task = kind === "refresh" ? refresh(refreshDir!, cfg, deps, onProgress) : generate(cfg, deps, onProgress);
-        task
-          .then(() => (job.status = "done"))
+        const finished = task
+          .then(() => void (job.status = "done"))
           .catch((err: Error) => {
             job.status = "error";
             emit(job, { step: "error", message: err.message });
           });
+        await hooks.onJob?.(job, finished);
         return json(res, 202, { jobId: job.id, slug: job.slug });
       }
 
@@ -380,8 +406,11 @@ export async function startServer(opts: { port: number; outDir: string; fake?: b
     } catch (err) {
       return json(res, 400, { error: (err as Error).message });
     }
-  });
+  };
+}
 
+export async function startServer(opts: { port: number; outDir: string; fake?: boolean; host?: string }) {
+  const server = http.createServer(createHandler(opts));
   const host = opts.host ?? "127.0.0.1";
   await new Promise<void>((resolve, reject) => {
     server.once("error", reject);

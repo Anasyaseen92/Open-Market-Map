@@ -1,5 +1,14 @@
 {
   "buildCommand": "npm run build && npm run site",
   "outputDirectory": "public",
-  "cleanUrls": true
+  "functions": {
+    "api/index.js": {
+      "maxDuration": 300,
+      "includeFiles": "{site/examples/**,node_modules/@expo-google-fonts/inter/{400Regular,600SemiBold,700Bold}/*.ttf}"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index?__path=$1" },
+    { "source": "/welcome", "destination": "/welcome.html" }
+  ]
 }

@@ -1,4 +1,5 @@
-// Builds the public website into public/: the landing page in site/ plus one live example per map in site/examples/.
+// Builds the public website into public/: the app itself at /, the landing page in site/ at /welcome, and one live
+// example per map in site/examples/. The app's API runs as a function (api/index.js).
 // Each example is drawn from its map.yaml alone, so the build needs no API keys and makes no web calls.
 // Run after `npm run build`:  npm run site
 import fs from "node:fs";
@@ -77,7 +78,13 @@ html = html
   .replaceAll("{{HERO_IMAGE}}", hero)
   .replaceAll("{{SITE_URL}}", siteUrl);
 if (!hero) html = html.replace(/<!-- HERO_SHOT -->[\s\S]*?<!-- \/HERO_SHOT -->/, "");
-fs.writeFileSync(path.join(OUT, "index.html"), html);
+fs.writeFileSync(path.join(OUT, "welcome.html"), html);
+
+// 3. The app: the same files the local server serves, plus a description and preview image for shared links.
+const UI = path.join(root, "ui");
+fs.cpSync(UI, path.join(OUT, "ui"), { recursive: true });
+const meta = html.match(/^ *<meta (?:name="(?:description|twitter:card)"|property="og:[a-z]+").*$/gm) ?? [];
+fs.writeFileSync(path.join(OUT, "index.html"), fs.readFileSync(path.join(UI, "index.html"), "utf8").replace("</head>", () => `${meta.join("\n")}\n</head>`));
 for (const f of fs.readdirSync(SITE)) {
   if (f !== "index.html" && f !== "examples") fs.cpSync(path.join(SITE, f), path.join(OUT, f), { recursive: true });
 }

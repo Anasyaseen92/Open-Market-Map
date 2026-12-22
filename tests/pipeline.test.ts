@@ -533,6 +533,8 @@ describe("UI server", () => {
       expect(sse).toContain('"step":"done"');
       const list = await fetch(`${srv.url}/api/maps`).then((r) => r.json());
       expect(list[0]).toMatchObject({ slug: "vector-databases", companies: 20 });
+      expect(list[0].sizes).toHaveLength(list[0].categories);
+      expect(list[0].sizes.reduce((n: number, c: { count: number }) => n + c.count, 0)).toBe(20);
       const detail = await fetch(`${srv.url}/api/maps/vector-databases`).then((r) => r.json());
       detail.map.categories[0].name = "Edited";
       const put = await fetch(`${srv.url}/api/maps/vector-databases`, { method: "PUT", body: JSON.stringify({ map: detail.map }) });

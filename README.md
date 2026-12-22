@@ -88,15 +88,20 @@ open-market-map ui                       # http://127.0.0.1:4317
 open-market-map ui --open --port 8080 --out ./maps
 ```
 
-- **New map:** enter a phrase and choose the number of companies, the search depth, fixed or automatic categories, the region and the theme. Progress streams live through each step.
+- **Map a market:** enter a phrase and choose the number of companies, the search depth, fixed or automatic categories, the region and the theme. Progress streams live through each step.
 - **Check company:** paste your website and pick 5, 8 or 12 competitors. Saved checks are listed on the same screen.
-- **Poster, Companies, Categories:** view the poster, filter companies, move them between categories, fix pricing, and add or remove companies. Every fact links to its source page.
+- **Map:** every company as a tile, grouped and coloured by category. Search or highlight (open source, free to start, to review), click a company for its facts and sources, and drag it to another category. Left and right arrows step through companies.
+- **Companies, Categories, Poster:** filter companies, move them between categories, fix pricing, add or remove companies, rename categories, and view the poster. Every fact links to its source page.
 - **Save & re-render:** writes `map.yaml` and redraws everything, with no web calls.
-- **Gaps / Run:** crowded and thin categories, plus credits, tokens and timings.
+- **Gaps / How it was built:** crowded and thin categories; each step with its code, credits, tokens and timings.
 - **Where do I fit?:** place a company on the open map. Each check reads up to 3 pages, and pages are cached for 7 days.
 - **Share and Download:** share page, posts, embed; PNG, SVG, CSV, YAML, gaps.md and run.json.
 
 The server listens on `127.0.0.1` only, so your maps and keys stay on your machine.
+
+### Try it online
+
+[open-marketmap.vercel.app](https://open-marketmap.vercel.app/) runs the same app with example maps and 3 free live runs per visitor per day, up to 25 companies each. What you save there is private to your browser and kept for 30 days. For larger maps, run it yourself.
 
 ## Check your company against its competitors
 

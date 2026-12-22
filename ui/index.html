@@ -17,15 +17,15 @@
         <span>Open Market Map</span>
       </a>
       <nav class="nav" aria-label="Main">
-        <a href="#/" data-nav="home">New map</a>
-        <a href="#/check" data-nav="check">Check company</a>
-        <a href="#/maps" data-nav="maps">Maps <span id="mapCount" class="count"></span></a>
-        <a href="#/about" data-nav="about">About</a>
+        <a href="#/" data-nav="home" data-icon="grid">Map a market</a>
+        <a href="#/check" data-nav="check" data-icon="compare">Check company</a>
+        <a href="#/maps" data-nav="maps" data-icon="folder">My maps <span id="mapCount" class="count"></span></a>
+        <a href="#/about" data-nav="about" data-icon="info">About</a>
       </nav>
       <div class="topbar-right">
         <a id="navJob" class="nav-job hidden" href="#/"></a>
         <a id="olostepBtn" class="btn olostep-btn" href="https://www.olostep.com/?utm_source=open-market-map&amp;utm_medium=header" target="_blank" rel="noopener" title="Olostep reads the web for this app. Get a free API key at olostep.com (opens in a new tab)."><i aria-hidden="true"></i><span class="olostep-btn-long">Get free Olostep API key</span><span class="olostep-btn-short">Free API key</span></a>
-        <button id="newMapBtn" class="btn btn-primary" type="button" data-icon="plus">New map</button>
+        <button id="newMapBtn" class="btn" type="button" data-icon="plus">New map</button>
       </div>
     </div>
   </header>
@@ -34,22 +34,22 @@
       <!-- ================= Home / new map ================= -->
       <section id="homeView" class="view">
         <div class="demo-banner hidden" id="demoBanner">Demo mode: maps use made-up companies and make no API calls.</div>
+        <div class="demo-banner hidden" id="hostedBanner">Live runs are not switched on yet. You can explore, edit and download the example maps.</div>
         <div class="page page-wide home">
-          <div class="home-grid">
-            <div class="home-main">
+          <div class="hero">
               <header class="home-head">
-                <div class="mode-switch" role="tablist" aria-label="What do you want to do?">
-                  <button type="button" role="tab" data-mode="map" aria-selected="true" aria-controls="genForm">Map a market</button>
-                  <button type="button" role="tab" data-mode="check" aria-selected="false" aria-controls="checkForm">Check my company</button>
-                </div>
-                <h1 id="homeTitle">New <span class="title-accent">market map</span></h1>
-                <p class="lede" id="homeLede">Name a market. Open Market Map searches the web, reads each company's site and groups them into a map where every fact links to its source.</p>
+                <h1 id="homeTitle">Map any market</h1>
+                <p class="lede" id="homeLede"></p>
               </header>
 
               <form id="genForm" class="composer" novalidate autocomplete="off">
                 <div class="field">
-                  <label for="query">Market</label>
-                  <input id="query" name="query" class="input input-lg" placeholder="e.g. AI web scraping" required minlength="2" maxlength="120" />
+                  <label for="query" class="sr-only">Market</label>
+                  <div class="ask">
+                    <span class="ask-icon" data-icon="search" aria-hidden="true"></span>
+                    <input id="query" name="query" placeholder="Type a market, e.g. AI web scraping" required minlength="2" maxlength="120" aria-describedby="queryError" />
+                    <button type="submit" class="btn btn-primary" id="genBtn">Generate map</button>
+                  </div>
                   <p class="field-error hidden" id="queryError">Enter a market of at least 2 characters.</p>
                   <div class="examples">
                     <span class="hint">Try</span>
@@ -60,7 +60,7 @@
                   </div>
                 </div>
                 <div class="composer-row">
-                  <div class="field">
+                  <div class="field field-inline">
                     <span id="depthLabel">Search depth</span>
                     <div class="segmented" role="radiogroup" aria-labelledby="depthLabel">
                       <label><input type="radio" name="depth" value="6" /><span>Quick</span></label>
@@ -68,14 +68,15 @@
                       <label><input type="radio" name="depth" value="20" /><span>Thorough</span></label>
                     </div>
                   </div>
-                  <div class="field">
+                  <div class="field field-inline">
                     <label for="max">Companies</label>
                     <select id="max" name="max" class="input">
                       <option>10</option><option>25</option><option>40</option><option selected>60</option><option>80</option><option>100</option><option>150</option>
                     </select>
                   </div>
+                  <button type="button" class="options-toggle" id="optionsBtn" aria-expanded="false" aria-controls="advanced"><span data-icon="chevron" aria-hidden="true"></span>More options</button>
+                  <span class="estimate" id="estimate"></span>
                 </div>
-                <button type="button" class="options-toggle" id="optionsBtn" aria-expanded="false" aria-controls="advanced"><span data-icon="chevron" aria-hidden="true"></span>More options</button>
                 <section class="options hidden" id="advanced" aria-label="More options">
                   <div class="options-grid">
                     <div class="field field-wide">
@@ -124,38 +125,30 @@
                     </label>
                   </div>
                 </section>
-                <div class="composer-foot">
-                  <span class="estimate" id="estimate"></span>
-                  <button type="submit" class="btn btn-primary btn-lg" id="genBtn">Generate map</button>
-                </div>
               </form>
 
               <form id="checkForm" class="composer hidden" novalidate autocomplete="off">
                 <div class="field">
-                  <label for="checkUrl">Your website</label>
-                  <input id="checkUrl" class="input input-lg" placeholder="e.g. yourcompany.com" inputmode="url" spellcheck="false" maxlength="300" aria-describedby="checkError" />
+                  <label for="checkUrl" class="sr-only">Your website</label>
+                  <div class="ask">
+                    <span class="ask-icon" data-icon="link" aria-hidden="true"></span>
+                    <input id="checkUrl" placeholder="yourcompany.com" inputmode="url" spellcheck="false" maxlength="300" aria-describedby="checkError" />
+                    <button type="submit" class="btn btn-primary" id="checkBtn">Check my company</button>
+                  </div>
                   <p class="field-error hidden" id="checkError" role="alert"></p>
                 </div>
                 <div class="composer-row">
-                  <div class="field">
-                    <label for="checkMarket">Your market <span class="hint">optional</span></label>
+                  <div class="field field-inline">
+                    <label for="checkMarket">Market</label>
                     <input id="checkMarket" class="input" placeholder="Read from your site" maxlength="80" />
                   </div>
-                  <div class="field">
+                  <div class="field field-inline">
                     <label for="checkCount">Competitors</label>
                     <select id="checkCount" class="input">
                       <option>5</option><option selected>8</option><option>12</option>
                     </select>
                   </div>
-                </div>
-                <ul class="check-points">
-                  <li><span data-icon="check" aria-hidden="true"></span>Finds who you compete with and reads their sites</li>
-                  <li><span data-icon="check" aria-hidden="true"></span>Shows the AI your competitors use that your site doesn't mention</li>
-                  <li><span data-icon="check" aria-hidden="true"></span>Tells you what to improve first, with concrete steps</li>
-                </ul>
-                <div class="composer-foot">
                   <span class="estimate" id="checkEstimate"></span>
-                  <button type="submit" class="btn btn-primary btn-lg" id="checkBtn">Check my company</button>
                 </div>
               </form>
 
@@ -186,41 +179,29 @@
                   <pre id="jobLog"></pre>
                 </details>
               </section>
-            </div>
-
-            <aside class="home-side" aria-label="Latest map">
-              <div class="preview check-side hidden" id="checkSide">
-                <div class="preview-head"><span>What you get</span></div>
-                <ol class="check-side-list">
-                  <li><b>AI gaps</b><span>AI features competitors show that your site doesn't mention</span></li>
-                  <li><b>Where you're behind</b><span>Each gap, with the competitors and the pages that show it</span></li>
-                  <li><b>What to improve first</b><span>Concrete steps, ranked by impact and effort</span></li>
-                  <li><b>Where you lead</b><span>What you show that few or no competitors do</span></li>
-                </ol>
-                <p class="check-side-note">Every gap is double-checked on your own site before it is reported. Powered by Olostep.</p>
-              </div>
-              <div class="preview" id="preview">
-                <div class="preview-head"><span id="previewLabel">Example output</span><a id="previewLink" class="hidden" href="#/maps">Open</a></div>
-                <div class="preview-body" id="previewBody">
-                  <div class="mini">
-                    <div class="mini-title"><i class="w40"></i><i class="w20 r"></i></div>
-                    <div class="mini-grid">
-                      <div class="mini-card span2"><b>01</b><i class="w30"></i><div class="mini-tiles"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-                      <div class="mini-card"><b>02</b><i class="w50"></i><div class="mini-tiles"><i></i><i></i><i></i><i></i></div></div>
-                      <div class="mini-card"><b>03</b><i class="w40"></i><div class="mini-tiles"><i></i><i></i><i></i></div></div>
-                      <div class="mini-card"><b>04</b><i class="w50"></i><div class="mini-tiles"><i></i><i></i></div></div>
-                      <div class="mini-card"><b>05</b><i class="w30"></i><div class="mini-tiles"><i></i><i></i><i></i></div></div>
-                    </div>
-                  </div>
-                </div>
-                <dl class="preview-facts" id="previewFacts">
-                  <div><dt>Output</dt><dd>Poster, CSV, YAML, gap report</dd></div>
-                  <div><dt>Every fact</dt><dd>Linked to the page it came from</dd></div>
-                  <div><dt>Editing</dt><dd>Move, rename and re-render without new web calls</dd></div>
-                </dl>
-              </div>
-            </aside>
           </div>
+
+          <section class="showcase" id="preview" aria-labelledby="previewLabel">
+            <div class="section-head"><h2 id="previewLabel">Example map</h2><span id="previewFacts" class="muted"></span><a id="previewLink" class="hidden" href="#/maps">Open map</a></div>
+            <div class="showcase-body" id="previewBody"></div>
+          </section>
+
+          <section class="showcase hidden" id="checkSide" aria-labelledby="checkSideTitle">
+            <div class="section-head"><h2 id="checkSideTitle">What the report shows</h2><span class="muted">Example with made-up companies</span></div>
+            <div class="report-demo">
+              <div class="table-wrap"><table class="grid demo-matrix">
+                <thead><tr><th>Capability</th><th class="you-col">You</th><th>Northwind</th><th>Acme</th><th>Globex</th></tr></thead>
+                <tbody id="demoMatrix"></tbody>
+              </table></div>
+              <dl class="report-points">
+                <div><dt>AI gaps</dt><dd>AI features competitors show that your site doesn't mention.</dd></div>
+                <div><dt>Where you're behind</dt><dd>Each gap, with the competitors and the pages that show it.</dd></div>
+                <div><dt>What to improve first</dt><dd>Concrete steps, ranked by impact and effort.</dd></div>
+                <div><dt>Where you lead</dt><dd>What you show that few or no competitors do.</dd></div>
+              </dl>
+            </div>
+            <p class="hint">Every gap is double-checked on your own site before it is reported. Powered by Olostep.</p>
+          </section>
 
           <section id="checksWrap" class="recent hidden">
             <div class="section-head"><h2>Your checks</h2></div>
@@ -239,7 +220,7 @@
         <div class="page page-wide">
           <header class="list-head">
             <div>
-              <h1>Maps</h1>
+              <h1>My maps</h1>
               <p class="muted" id="mapsSub"></p>
             </div>
             <div class="search-box">
@@ -255,7 +236,7 @@
       <section id="mapView" class="view hidden">
         <div class="page page-wide">
           <header class="map-header">
-            <nav class="crumbs" aria-label="Breadcrumb"><a href="#/">Maps</a><span aria-hidden="true">/</span><span id="crumbTitle"></span></nav>
+            <nav class="crumbs" aria-label="Breadcrumb"><a href="#/maps">My maps</a><span aria-hidden="true">/</span><span id="crumbTitle"></span></nav>
             <div class="map-title-row">
               <h1 id="mapTitle"></h1>
               <div class="actions">
@@ -277,16 +258,31 @@
           </header>
 
           <nav class="tabs" id="tabs" role="tablist">
-            <button role="tab" data-tab="poster">Poster</button>
+            <button role="tab" data-tab="map">Map</button>
             <button role="tab" data-tab="companies">Companies <span class="count" id="tabCountCompanies"></span></button>
             <button role="tab" data-tab="categories">Categories <span class="count" id="tabCountCategories"></span></button>
             <button role="tab" data-tab="gaps">Gaps</button>
             <button role="tab" data-tab="fit">Where do I fit?</button>
             <button role="tab" data-tab="build">How it was built</button>
-            <button role="tab" data-tab="run">Run details</button>
+            <button role="tab" data-tab="poster">Poster</button>
           </nav>
 
-          <div class="tab-panel" data-panel="poster" role="tabpanel">
+          <div class="tab-panel" data-panel="map" role="tabpanel">
+            <div class="toolbar board-bar">
+              <div class="search-box">
+                <span class="input-icon" data-icon="search" aria-hidden="true"></span>
+                <input id="boardFind" class="input" type="search" placeholder="Find on the map" aria-label="Find a company on the map" autocomplete="off" />
+                <kbd class="kbd-in">/</kbd>
+              </div>
+              <div class="pills" id="boardPills" role="group" aria-label="Highlight companies"></div>
+              <span class="spacer"></span>
+              <span id="boardCount" class="muted num" aria-live="polite"></span>
+            </div>
+            <div id="board" class="board"></div>
+            <p class="board-key hint"><span><i class="oss"></i>Open source</span><span><i class="low"></i>Placement to review</span><span>Click a company for its facts and sources. Drag it to change its category.</span></p>
+          </div>
+
+          <div class="tab-panel hidden" data-panel="poster" role="tabpanel">
             <div class="poster-toolbar">
               <div class="legend">
                 <span class="legend-item"><span class="lg lg-solid"></span>Confident placement</span>
@@ -328,7 +324,7 @@
               </div>
             </form>
 
-            <div class="table-wrap">
+            <div class="table-wrap table-page">
               <table class="grid" id="grid">
                 <thead><tr>
                   <th data-sort="name" class="sortable">Company</th>
@@ -365,10 +361,6 @@
               </section>
               <article id="gapsMd" class="panel prose"></article>
             </div>
-          </div>
-
-          <div class="tab-panel hidden" data-panel="run" role="tabpanel">
-            <div id="runInfo"></div>
           </div>
 
           <div class="tab-panel hidden" data-panel="fit" role="tabpanel">
@@ -424,6 +416,7 @@
                 </div>
               </div>
             </section>
+            <div id="runInfo"></div>
             <p class="build-credit">Every web search and page read on this map is <a href="https://www.olostep.com/?utm_source=open-market-map&amp;utm_medium=build" target="_blank" rel="noopener">Powered by Olostep</a>.</p>
           </div>
         </div>
@@ -557,6 +550,8 @@
         </div>
       </section>
   </main>
+
+  <aside id="drawer" class="drawer" role="dialog" aria-labelledby="drawerTitle" hidden></aside>
 
   <div id="savebar" class="savebar" aria-live="polite" hidden>
     <span class="savebar-dot" aria-hidden="true"></span>
