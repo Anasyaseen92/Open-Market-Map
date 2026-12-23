@@ -20,15 +20,15 @@ Make a map, check a company, edit categories, download files: everything works i
 
 ### Running with real data
 
-You need two keys: an [Olostep](https://www.olostep.com/?utm_source=open-market-map&utm_medium=contributing) key for web search and page reading, and an Anthropic key for the language model. Set them in your shell:
+You need two keys: an [Olostep](https://www.olostep.com/?utm_source=open-market-map&utm_medium=contributing) key for web search and page reading, and a Gemini, Groq or Anthropic key for the language model. Set them in your shell:
 
 ```bash
 export OLOSTEP_API_KEY=...
-export ANTHROPIC_API_KEY=...
+export GEMINI_API_KEY=...   # or GROQ_API_KEY, or ANTHROPIC_API_KEY
 npm run ui
 ```
 
-You can also put the same two lines (without `export`) in a file named `.env` in the project folder. It is already in `.gitignore`. **Never commit a key**, paste one into an issue, or leave one in a screenshot. If you do by accident, revoke it straight away.
+You can also put the same lines (without `export`) in a file named `.env` in the project folder. It is already in `.gitignore`. **Never commit a key**, paste one into an issue, or leave one in a screenshot. If you do by accident, revoke it straight away.
 
 ## Ways to contribute
 
@@ -54,7 +54,7 @@ src/
   config.ts         settings from flags, the config file and defaults
   deps.ts           wires up the real or the fake web client and language model
   olostep/client.ts every Olostep API call: search, scrape, batch, map, with retries
-  llm/              the model interface (provider.ts), the Claude version, the fake one and all prompts
+  llm/              the model interface (provider.ts), the Gemini, Groq and Claude versions, the order they are tried in (setup.ts, client.ts), the fake one and all prompts
   pipeline/         discover → filter → read → extract → cluster, and generate/refresh
   render/           poster layout, SVG and PNG
   report/           CSV, gap report, "how it was built" guide
@@ -86,7 +86,7 @@ These are what make the maps trustworthy. Please keep them in any change.
 On Vercel, `/` is the app from `ui/`, `/welcome` is the landing page, and `api/index.js` runs the API (`src/server/hosted.ts`). Visitors get a private workspace stored in Redis. To set it up:
 
 1. In the Vercel project, open Storage and connect an Upstash Redis database. It adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` (`UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` also work).
-2. Add `OLOSTEP_API_KEY` and `ANTHROPIC_API_KEY` under Settings, Environment Variables.
+2. Add `OLOSTEP_API_KEY` and at least one of `GEMINI_API_KEY`, `GROQ_API_KEY` and `ANTHROPIC_API_KEY` (tried in that order) under Settings, Environment Variables.
 3. Redeploy.
 
 Without Redis or a key, visitors can still explore the example maps, but live runs stay off, because they could not be counted.
@@ -96,6 +96,9 @@ Without Redis or a key, visitors can still explore the example maps, but live ru
 | `FREE_RUNS_PER_VISITOR` | 3 | Live runs per visitor per day, counted by IP address |
 | `FREE_RUNS_PER_DAY` | 10 | Live runs per day for all visitors together: your cost ceiling. 0 turns them off |
 | `FREE_RUN_MAX_COMPANIES` | 25 | Largest map a visitor can make |
+| `GEMINI_MODEL` | `gemini-helium` | Gemini model, tried first |
+| `GROQ_MODEL` | `openai/gpt-oss-120b` | Groq model, used if Gemini fails |
+| `ANTHROPIC_MODEL` | `claude-haiku-5-5` | Claude model, used last |
 | `OMM_FAKE` | | Set to `1` to use made-up data and no keys |
 
 ### The website

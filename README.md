@@ -58,15 +58,17 @@ npm run ui:fake          # open http://127.0.0.1:4317
 
 ### Use real data
 
-Get a free [Olostep API key](https://www.olostep.com/?utm_source=open-market-map&utm_medium=readme) for web search and page reading, and an Anthropic API key for the language model. Then:
+Get a free [Olostep API key](https://www.olostep.com/?utm_source=open-market-map&utm_medium=readme) for web search and page reading, and a key for at least one AI model: Gemini, Groq or Anthropic. Then:
 
 ```bash
 export OLOSTEP_API_KEY=...
-export ANTHROPIC_API_KEY=...     # or sign in with: ant auth login
+export GEMINI_API_KEY=...        # tried first
+export GROQ_API_KEY=...          # used if Gemini fails
+export ANTHROPIC_API_KEY=...     # used last (or sign in with: ant auth login)
 npm run ui                       # open http://127.0.0.1:4317
 ```
 
-On Windows PowerShell, use `$env:OLOSTEP_API_KEY="..."`. You can also put both keys in a `.env` file in the project folder; it's already ignored by git, so it won't be committed.
+On Windows PowerShell, use `$env:OLOSTEP_API_KEY="..."`. You can also put the keys in a `.env` file in the project folder; it's already ignored by git, so it won't be committed.
 
 ### Use the command line
 
@@ -186,7 +188,7 @@ Companies placed with low confidence (below 0.6) have a dashed outline, open-sou
 | `-t, --theme` | `light` | `light` or `dark` |
 | `--no-key-pages` | | Read homepages only, skipping pricing and about pages |
 | `-o, --out <dir>` | `maps` | Output folder |
-| `--model <id>` | `claude-haiku-5-5` | Model for extraction and clustering |
+| `--model <id>` | automatic | AI model to ask first. Without it: Gemini, then Groq, then Claude, whichever have a key |
 | `--fake` | | Demo data, no keys or network |
 
 You can put the same settings in `open-market-map.config.yaml` in the working folder; flags win. See [open-market-map.config.example.yaml](open-market-map.config.example.yaml).

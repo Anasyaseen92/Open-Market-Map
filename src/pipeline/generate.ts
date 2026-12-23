@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { slugify, type Config } from "../config.js";
 import { readMapFile } from "../io/mapfile.js";
+import { NoModelError } from "../llm/client.js";
 import type { Extracted, LlmProvider } from "../llm/provider.js";
 import type { WebClient } from "../olostep/client.js";
 import { writeOutputs, type WrittenFiles } from "../output.js";
@@ -42,6 +43,7 @@ function finishRun(run: RunInfo, deps: Deps, t0: number) {
   run.finishedAt = new Date().toISOString();
   run.timingsMs.total = Date.now() - t0;
   run.olostep.credits = deps.web.credits;
+  run.llm.model = deps.llm.model;
   run.llm.inputTokens = Math.round(deps.llm.usage.inputTokens);
   run.llm.outputTokens = Math.round(deps.llm.usage.outputTokens);
   run.llm.calls = deps.llm.usage.calls;
@@ -119,7 +121,9 @@ async function screenCandidates(deps: Deps, query: string, pool: Candidate[], T:
     const set = new Set(keep.map((d) => d.trim().toLowerCase()));
     const kept = pool.filter((c) => set.has(c.domain));
     return kept.length >= Math.min(5, pool.length) ? kept : pool;
-  } catch {
+  } catch (err) {
+    // No AI at all: stop now, before credits go on reading sites nobody can sort.
+    if (err instanceof NoModelError) throw err;
     return pool;
   }
 }

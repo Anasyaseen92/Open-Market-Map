@@ -112,7 +112,7 @@ export function sharePosts(map: MarketMap, url?: string): { x: string; linkedin:
   const linkedin = [
     `I mapped the ${q} market from the live web: ${s.companies} companies across ${s.categories} categories.`,
     lines.join("\n"),
-    `How it was built: Olostep searched the web and read every company's website, then Claude pulled out the facts and grouped the companies. Every fact on the map links back to the page it came from.`,
+    `How it was built: Olostep searched the web and read every company's website, then AI pulled out the facts and grouped the companies. Every fact on the map links back to the page it came from.`,
     url ? `Explore the interactive map: ${url}` : "",
     POWERED_BY,
   ]

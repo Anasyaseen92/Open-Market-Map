@@ -185,6 +185,9 @@ function claudeCode(model: string, prompt: Prompt, schema: unknown): Code {
   };
 }
 
+/** Code samples and the script call Claude, so they need a Claude model even when another provider built the map. */
+const claudeModel = (model: string) => (/^claude[^+]*$/.test(model) ? model : DEFAULT_MODEL);
+
 /* ------------------------------------------------------------------ guide */
 
 function configOf(map: MarketMap, run: RunInfo | null) {
@@ -205,6 +208,10 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString
 export function buildGuide(map: MarketMap, run: RunInfo | null): BuildGuide {
   const cfg = configOf(map, run);
   const model = cfg.model === "fake" ? DEFAULT_MODEL : cfg.model;
+  const sampleModel = claudeModel(model);
+  const byClaude = sampleModel === model;
+  const ai = byClaude ? "Claude" : "AI";
+  const swap = byClaude ? "" : " The code here does the same step with Claude.";
   const all = map.categories.flatMap((c) => c.companies);
   const sample = all.slice(0, 3);
   const traced = !!run?.trace;
@@ -236,10 +243,10 @@ export function buildGuide(map: MarketMap, run: RunInfo | null): BuildGuide {
       key: "screen",
       label: "Screen out non-companies",
       what:
-        `One Claude call looked at each candidate's domain and title and dropped blogs, directories and publishers` +
+        `One ${ai} call looked at each candidate's domain and title and dropped blogs, directories and publishers` +
         (screened !== undefined ? ` (${plural(screened, "site")} dropped)` : "") +
-        ` before any of them were read. That saves most of the scraping time and credits.`,
-      code: claudeCode(model, screenPrompt(cfg.query, sample.map((c) => ({ domain: c.domain, hint: c.name }))), SCHEMAS.screen),
+        ` before any of them were read. That saves most of the scraping time and credits.${swap}`,
+      code: claudeCode(sampleModel, screenPrompt(cfg.query, sample.map((c) => ({ domain: c.domain, hint: c.name }))), SCHEMAS.screen),
     },
     {
       key: "read",
@@ -256,10 +263,10 @@ export function buildGuide(map: MarketMap, run: RunInfo | null): BuildGuide {
       key: "extract",
       label: "Extract the facts",
       what:
-        `Claude read the pages, five companies per call, and returned each company's description, product type, pricing, ` +
-        `audience and open-source status, each with the page it came from. Structured outputs keep every answer in the schema.`,
+        `${ai} read the pages, five companies per call, and returned each company's description, product type, pricing, ` +
+        `audience and open-source status, each with the page it came from. Structured outputs keep every answer in the schema.${swap}`,
       code: claudeCode(
-        model,
+        sampleModel,
         extractPrompt(cfg.query, [
           { domain: sample[0]?.domain ?? "example.com", url: sample[0]?.url ?? "https://example.com", pages: [{ url: sample[0]?.url ?? "https://example.com", markdown: "(the homepage markdown from the Olostep scrape above)" }] },
         ]),
@@ -269,9 +276,9 @@ export function buildGuide(map: MarketMap, run: RunInfo | null): BuildGuide {
     {
       key: "cluster",
       label: "Group into categories",
-      what: `One Claude call proposed the categories and placed every company, with a confidence score. Placements below 0.6 are marked on the map.`,
+      what: `One ${ai} call proposed the categories and placed every company, with a confidence score. Placements below 0.6 are marked on the map.${swap}`,
       code: claudeCode(
-        model,
+        sampleModel,
         clusterPrompt(
           cfg.query,
           sample.map((c) => ({ domain: c.domain, name: c.name, productType: c.productType.value, description: c.description.value })),
@@ -307,7 +314,7 @@ export function buildGuide(map: MarketMap, run: RunInfo | null): BuildGuide {
       credits: run?.olostep.credits ?? 0,
       searches: sum((c) => c.endpoint === "POST /v1/searches"),
       pages: sum((c) => c.endpoint === "POST /v1/scrapes" || c.endpoint === "POST /v1/batches"),
-      claudeCalls: run?.llm.calls ?? sum((c) => c.service === "claude"),
+      claudeCalls: run?.llm.calls ?? sum((c) => c.service !== "olostep"),
       tokens: (run?.llm.inputTokens ?? 0) + (run?.llm.outputTokens ?? 0),
       model,
     },
@@ -330,7 +337,7 @@ export function rebuildScript(map: MarketMap, run: RunInfo | null): string {
     queries: cfg.queries,
     max: cfg.max,
     ...(cfg.region ? { region: cfg.region } : {}),
-    model: cfg.model === "fake" ? DEFAULT_MODEL : cfg.model,
+    model: claudeModel(cfg.model),
   };
   const template = fs.readFileSync(TEMPLATE, "utf8");
   const line = /^const CONFIG = .*\/\/ @config$/m;

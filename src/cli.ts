@@ -82,7 +82,7 @@ const withGenerateOptions = (cmd: Command) =>
     .option("--logos", "show logos (not yet supported; names are shown)")
     .option("--no-key-pages", "read homepages only (skips the pricing and about pages)")
     .option("-o, --out <dir>", "output folder", undefined)
-    .option("--model <id>", "Claude model for extraction and clustering")
+    .option("--model <id>", "AI model to ask first (Gemini, Groq or Claude)")
     .option("--fake", "use built-in fake web + LLM data: no API keys, no network");
 
 withGenerateOptions(

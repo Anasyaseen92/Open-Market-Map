@@ -81,7 +81,7 @@ const STEPS = [
   { key: "discover", name: "Search", desc: "Find companies on the web" },
   { key: "filter", name: "Shortlist", desc: "Remove directories and duplicates" },
   { key: "read", name: "Read sites", desc: "Scrape homepages and key pages" },
-  { key: "extract", name: "Extract", desc: "Pull facts with Claude" },
+  { key: "extract", name: "Extract", desc: "Pull out the facts with AI" },
   { key: "cluster", name: "Categorise", desc: "Group into categories" },
   { key: "render", name: "Render", desc: "Draw poster and reports" },
 ];
@@ -411,11 +411,12 @@ function renderAbout() {
     ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
     return;
   }
+  const AI_NAMES = { gemini: "Gemini", groq: "Groq", anthropic: "Claude" };
   const status = (ok, yes, no) => `<span class="about-status ${ok ? "ok" : "missing"}">${icon(ok ? "check" : "alert")}${ok ? yes : no}</span>`;
   const rows = [
     ["Mode", info.fake ? '<span class="about-status demo">Demo: made-up companies, no API calls</span>' : status(true, "Live web", "")],
     ["Olostep API key", info.fake ? '<span class="muted">Not needed in demo mode</span>' : status(info.keys?.olostep, "Found", "Missing: set OLOSTEP_API_KEY")],
-    ["Claude", info.fake ? '<span class="muted">Not needed in demo mode</span>' : info.keys?.anthropic ? status(true, "Key found", "") : '<span class="muted">No key in the environment. Fine if you signed in with ant auth login; otherwise set ANTHROPIC_API_KEY.</span>'],
+    ["AI model", info.fake ? '<span class="muted">Not needed in demo mode</span>' : info.ai?.length ? status(true, info.ai.map((p) => AI_NAMES[p] ?? p).join(", then "), "") : '<span class="muted">No key in the environment. Set GEMINI_API_KEY, GROQ_API_KEY or ANTHROPIC_API_KEY, or sign in with ant auth login.</span>'],
     ["Maps folder", `<code>${esc(info.outDir || "")}</code>`],
     ["Maps saved", nf.format(state.maps.length)],
   ];
@@ -1586,7 +1587,7 @@ async function renderBuild() {
   build.guide = g;
   const s = g.summary;
   $("#buildLede").textContent = g.traced
-    ? `Built in ${fmtDuration(s.ms)} from ${plural(s.searches, "Olostep search", "Olostep searches")}, ${plural(s.pages, "page")} read with Olostep and ${plural(s.claudeCalls, "Claude call")}. Here is each step, with the code to do it yourself.`
+    ? `Built in ${fmtDuration(s.ms)} from ${plural(s.searches, "Olostep search", "Olostep searches")}, ${plural(s.pages, "page")} read with Olostep and ${plural(s.claudeCalls, "AI call")}. Here is each step, with the code to do it yourself.`
     : "Here is each step that built this map, with the code to do it yourself. This map was made before call counts were recorded, so they are not shown.";
   const kpi = (label, value, sub) =>
     `<div class="panel kpi"><div class="kpi-label">${label}</div><div class="kpi-value">${value}</div><div class="kpi-sub">${sub}</div></div>`;
@@ -1595,11 +1596,11 @@ async function renderBuild() {
   $("#buildKpis").innerHTML = [
     kpi("Total time", s.ms ? fmtDuration(s.ms) : "–", "search to finished map"),
     kpi("Olostep credits", nf.format(s.credits), g.traced ? `${plural(s.searches, "search", "searches")} · ${plural(s.pages, "page")}` : "web search and scraping"),
-    kpi("Claude calls", nf.format(s.claudeCalls), `${compact.format(s.tokens)} tokens · ${esc(s.model)}`),
+    kpi("AI calls", nf.format(s.claudeCalls), `${compact.format(s.tokens)} tokens · ${esc(s.model)}`),
     kpi("Steps", nf.format(g.steps.length), "each with code to copy"),
   ].join("");
 
-  const svc = { olostep: "Olostep", claude: "Claude" };
+  const svc = { olostep: "Olostep", claude: "Claude", ai: "AI model" };
   $("#buildSteps").innerHTML = g.steps
     .map((st, i) => {
       const services = [...new Set(st.calls.map((c) => c.service))];

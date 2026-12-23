@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadConfig, slugify, VERSION } from "../config.js";
 import { makeDeps } from "../deps.js";
+import { providersFromEnv } from "../llm/setup.js";
 import { mapToYamlObject, parseMapObject, readMapFile } from "../io/mapfile.js";
 import { writeOutputs } from "../output.js";
 import { generate, refresh } from "../pipeline/generate.js";
@@ -148,7 +149,8 @@ export function createHandler(opts: { outDir: string; fake?: boolean; hooks?: Se
           fake: !!opts.fake,
           version: VERSION,
           outDir,
-          keys: { olostep: !!process.env.OLOSTEP_API_KEY, anthropic: !!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN) },
+          keys: { olostep: !!process.env.OLOSTEP_API_KEY, anthropic: providersFromEnv().includes("anthropic") },
+          ai: providersFromEnv(),
         });
       }
 

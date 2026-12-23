@@ -1,4 +1,5 @@
 import type { CompanyPages, Extracted, LlmProvider } from "../llm/provider.js";
+import { NoModelError } from "../llm/client.js";
 import { chunk, pMap } from "../util.js";
 
 /** Step 4: structured facts per company, 5 companies per LLM call, 12 calls in flight. */
@@ -21,6 +22,7 @@ export async function extractFacts(
         .filter((e) => allowed.has(e.domain))
         .map((e) => fixSources(e, allowed.get(e.domain)!));
     } catch (err) {
+      if (err instanceof NoModelError) throw err;
       // One bad group should not sink the whole map.
       failed.push(...group.map((g) => g.domain));
       opts.onProgress?.(`extraction failed for ${group.length} companies: ${(err as Error).message}`, done / groups.length);

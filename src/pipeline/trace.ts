@@ -8,7 +8,7 @@ import type { WebClient } from "../olostep/client.js";
 export type StepKey = "discover" | "screen" | "read" | "extract" | "cluster" | "render";
 
 export interface TraceCall {
-  service: "olostep" | "claude";
+  service: "olostep" | "claude" | "ai";
   /** e.g. "POST /v1/searches" */
   endpoint: string;
   /** Requests made (for scrapes: pages). */
@@ -139,6 +139,10 @@ export class Tracer {
   result(config: BuildTrace["config"], timings: Record<string, number>): BuildTrace {
     this.close();
     const steps = ORDER.filter((k) => this.steps.has(k)).map((k) => ({ ...this.steps.get(k)!, ms: timings[k] ?? 0 }));
+    // Calls are recorded as Claude's; when another provider answered, the endpoint was a different one.
+    if (!/^(?:claude[^+]*|fake)$/.test(config.model)) {
+      for (const s of steps) s.calls = s.calls.map((c) => (c.service === "claude" ? { ...c, service: "ai", endpoint: "AI model call" } : c));
+    }
     return { config, steps, examples: this.examples };
   }
 }

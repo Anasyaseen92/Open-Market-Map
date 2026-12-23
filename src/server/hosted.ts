@@ -34,6 +34,8 @@ export interface HostedOptions {
   fake?: boolean;
   /** Whether the owner's API keys are set. */
   keys: boolean;
+  /** AI providers with a key, in the order they are tried. */
+  ai?: string[];
   runsPerVisitor?: number;
   runsPerDay?: number;
   maxCompanies?: number;
@@ -66,9 +68,17 @@ const final = (e?: ProgressEvent | null) => e?.step === "done" || e?.step === "e
 
 /** Setup problems are the owner's to fix: visitors get a plain sentence and the log gets the detail. */
 function publicError(message: string): string {
-  if (!/api.?key|authenticat|credit|billing|quota|unauthori[sz]ed|\b40[123]\b|storage error|--fake/i.test(message)) return message;
+  if (!/api.?key|authenticat|credit|billing|quota|unauthori[sz]ed|\b40[123]\b|storage error|--fake|No AI model/i.test(message)) return message;
   console.error(`run failed: ${message}`);
   return "Live runs are not available right now. Please try again later. The example maps still work.";
+}
+
+/** Progress lines can carry a provider's own error; visitors only need to know that a step failed. */
+function publicEvent(e: ProgressEvent): ProgressEvent {
+  const m = /^(extraction failed for \d+ companies): /.exec(e.message);
+  if (!m) return e;
+  console.error(e.message);
+  return { ...e, message: m[1] };
 }
 
 function walk(dir: string, base = ""): string[] {
@@ -237,7 +247,7 @@ export function createHostedHandler(o: HostedOptions) {
       onEvent: (job: Job, e: ProgressEvent) => {
         if (over) return;
         if (final(e)) last = e;
-        else void send(job.id, e);
+        else void send(job.id, publicEvent(e));
       },
       onJob: async (job: Job, finished: Promise<void>) => {
         const record: JobRecord = { id: job.id, kind: job.kind, query: job.query, slug: job.slug, startedAt: job.startedAt, visitor };
@@ -330,6 +340,7 @@ export function createHostedHandler(o: HostedOptions) {
         version: VERSION,
         outDir: "",
         keys: { olostep: o.keys, anthropic: o.keys },
+        ai: o.ai ?? [],
         hosted: { live, left: live ? await runsLeft(req) : 0, perVisitor, maxCompanies, maxCompetitors, keepDays: KEEP_DAYS },
       });
     }

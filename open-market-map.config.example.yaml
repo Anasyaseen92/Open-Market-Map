@@ -6,4 +6,4 @@ categories: auto      # or a fixed list: [Scraping APIs, Browser infrastructure,
 theme: light          # light | dark
 keyPages: true        # also read pricing/about pages (one Olostep Map call per company)
 outDir: maps
-model: claude-haiku-5-5
+# model: gemini-helium   # ask this model first; without it: Gemini, then Groq, then Claude

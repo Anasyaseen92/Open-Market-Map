@@ -3,6 +3,7 @@ import path from "node:path";
 import YAML from "yaml";
 import { z } from "zod";
 
+/** The Claude model used when none is named. */
 export const DEFAULT_MODEL = "claude-haiku-5-5";
 export const VERSION = "0.1.0";
 
@@ -23,7 +24,8 @@ export const ConfigSchema = z.object({
   /** Read pricing/about pages found with Olostep Map (one Map call per company). */
   keyPages: z.boolean().default(true),
   outDir: z.string().default("maps"),
-  model: z.string().default(DEFAULT_MODEL),
+  /** Ask this model first. Without it: Gemini, then Groq, then Claude, whichever have a key. */
+  model: z.string().optional(),
   /** Use built-in fake Olostep + LLM clients: no keys, no network. */
   fake: z.boolean().default(false),
 });
