@@ -20,6 +20,9 @@ const THEMES: { theme: string; words: string[]; tagline: (q: string) => string }
   { theme: "AI agents", words: ["Cipher", "Drift", "Ember", "Fable", "Glint", "Halo", "Ion", "Jolt"], tagline: (q) => `AI agents that automate ${q} end to end.` },
   { theme: "Data infrastructure", words: ["Keel", "Ledger", "Mantle", "Nimbus", "Onyx", "Prism"], tagline: (q) => `Data infrastructure for ${q}: pipelines, storage and monitoring.` },
   { theme: "Browser extensions", words: ["Quartz", "Ridge", "Summit", "Torch"], tagline: (q) => `A browser extension that makes ${q} a one-click job.` },
+  { theme: "Vector databases", words: ["Anchor", "Brine", "Cobalt", "Dune", "Epoch"], tagline: (q) => `A vector database tuned for ${q}: fast similarity search with one index.` },
+  { theme: "AI voice agents", words: ["Ferry", "Grove", "Harbor", "Ivory", "Juniper"], tagline: (q) => `AI voice agents that answer ${q} calls and hand off to a person.` },
+  { theme: "Headless ecommerce", words: ["Kiln", "Lattice", "Meridian", "Nectar", "Ore"], tagline: (q) => `Headless commerce for ${q}: a storefront API with a hosted checkout.` },
 ];
 
 const SUFFIXES = [".io", ".ai", ".dev", ".com", ".so"];
