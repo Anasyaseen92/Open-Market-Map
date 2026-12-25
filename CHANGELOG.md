@@ -12,3 +12,4 @@
 - `check` and *Check my company* on the home screen: compare your site with your competitors' sites, with AI gaps first, every gap double-checked on your own site, and steps to improve.
 - `fit` and *Where do I fit?*: place a company on an existing map.
 - Share pages, cards and posts, all with "Powered by Olostep".
+- `ui --host`: choose the address the web UI listens on (the default stays `127.0.0.1`), and a `Dockerfile` to run the app in a container as an unprivileged user.

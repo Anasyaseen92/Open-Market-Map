@@ -83,6 +83,30 @@ open-market-map refresh ./maps/ai-web-scraping
 
 Add `--fake` to any command to use demo data. Without `npm link`, use `npm run dev -- <command>`, for example `npm run dev -- check yourcompany.com --fake`.
 
+### Run with Docker
+
+```bash
+docker build -t open-market-map .
+```
+
+Try it with no keys (demo mode):
+
+```bash
+docker run --rm -p 127.0.0.1:4317:4317 open-market-map ui --fake --host 0.0.0.0 --out /app/maps
+```
+
+Use real data. Pass your keys with `-e` when you start the container; they are never baked into the image, so don't put them in the Dockerfile or in a file you copy into it:
+
+```bash
+docker run --rm -p 127.0.0.1:4317:4317 \
+  -e OLOSTEP_API_KEY=... \
+  -e ANTHROPIC_API_KEY=... \
+  -v omm-maps:/app/maps \
+  open-market-map
+```
+
+Then open http://127.0.0.1:4317. The `-v omm-maps:/app/maps` volume keeps your maps when the container stops. Inside a container the server has to listen on `0.0.0.0` to be reachable, so the image starts it with `--host 0.0.0.0`; the default outside Docker stays `127.0.0.1`. Publishing the port as `127.0.0.1:4317:4317` keeps it reachable from your machine only. The container runs as the unprivileged `node` user.
+
 ## Web UI
 
 ```bash
@@ -99,7 +123,7 @@ open-market-map ui --open --port 8080 --out ./maps
 - **Where do I fit?:** place a company on the open map. Each check reads up to 3 pages, and pages are cached for 7 days.
 - **Share and Download:** share page, posts, embed; PNG, SVG, CSV, YAML, gaps.md and run.json.
 
-The server listens on `127.0.0.1` only, so your maps and keys stay on your machine.
+The server listens on `127.0.0.1` only by default, so your maps and keys stay on your machine. Use `--host` only when you need another address, such as inside a container.
 
 ### Try it online
 
@@ -220,7 +244,8 @@ Read the **[contributing guide](CONTRIBUTING.md)** for the project layout, the r
 - [ ] "What changed": re-run a map or check on a schedule and report what's new
 - [ ] A published accuracy score from hand-checked maps
 - [ ] Dark mode for the web UI
-- [ ] npm package and Docker image
+- [ ] npm package
+- [x] Docker image
 
 Have an idea? [Open an issue](https://github.com/Anasyaseen92/Open-Market-Map/issues/new/choose).
 
